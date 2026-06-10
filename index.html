@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>數學練習網頁目錄</title>
+  <style>
+    :root {
+      --ink: #1f2937;
+      --muted: #64748b;
+      --line: #d9e2ec;
+      --paper: #ffffff;
+      --bg: #f4f7fb;
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --green: #047857;
+      --amber: #b45309;
+      --rose: #be123c;
+      --shadow: 0 14px 34px rgba(31, 41, 55, 0.10);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        linear-gradient(135deg, rgba(37, 99, 235, 0.10), transparent 34%),
+        linear-gradient(225deg, rgba(4, 120, 87, 0.10), transparent 32%),
+        var(--bg);
+      min-height: 100vh;
+    }
+
+    .shell {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 44px;
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: end;
+      padding: 22px 0 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 5vw, 4.4rem);
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .lead {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.7;
+      max-width: 720px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(92px, 1fr));
+      gap: 10px;
+      min-width: 220px;
+    }
+
+    .stat {
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px 14px;
+      box-shadow: 0 6px 16px rgba(31, 41, 55, 0.06);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 1.8rem;
+      line-height: 1;
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 14px;
+      align-items: center;
+      margin: 22px 0;
+    }
+
+    .search {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0 14px;
+      min-height: 48px;
+      box-shadow: 0 8px 18px rgba(31, 41, 55, 0.06);
+    }
+
+    .search svg {
+      flex: 0 0 auto;
+      color: var(--muted);
+    }
+
+    input {
+      width: 100%;
+      border: 0;
+      outline: 0;
+      font: inherit;
+      color: var(--ink);
+      background: transparent;
+      min-width: 0;
+    }
+
+    .quick-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 0 16px;
+      border-radius: 8px;
+      color: #fff;
+      background: var(--blue);
+      text-decoration: none;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .quick-link:hover {
+      background: var(--blue-dark);
+      transform: translateY(-1px);
+    }
+
+    main {
+      display: grid;
+      gap: 24px;
+    }
+
+    section {
+      display: grid;
+      gap: 14px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 1.28rem;
+      letter-spacing: 0;
+    }
+
+    .count {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 14px;
+      align-items: center;
+      min-height: 104px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+      text-decoration: none;
+      color: inherit;
+      transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card:hover {
+      border-color: rgba(37, 99, 235, 0.55);
+      transform: translateY(-2px);
+      box-shadow: 0 18px 38px rgba(31, 41, 55, 0.14);
+    }
+
+    .badge {
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      color: #fff;
+    }
+
+    .badge svg,
+    .arrow svg {
+      display: block;
+    }
+
+    .blue {
+      background: var(--blue);
+    }
+
+    .green {
+      background: var(--green);
+    }
+
+    .amber {
+      background: var(--amber);
+    }
+
+    .rose {
+      background: var(--rose);
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.08rem;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .card-meta {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+
+    .arrow {
+      color: var(--muted);
+    }
+
+    .empty {
+      display: none;
+      padding: 28px;
+      text-align: center;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px dashed var(--line);
+      border-radius: 8px;
+    }
+
+    footer {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 760px) {
+      .shell {
+        width: min(100% - 24px, 1120px);
+        padding-top: 14px;
+      }
+
+      header,
+      .toolbar {
+        grid-template-columns: 1fr;
+      }
+
+      .stats {
+        min-width: 0;
+      }
+
+      .quick-link {
+        justify-content: center;
+      }
+
+      .card {
+        grid-template-columns: auto 1fr;
+      }
+
+      .arrow {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div>
+        <h1>數學練習目錄</h1>
+        <p class="lead">依照檔名整理現有的獨立網頁，保留原檔位置，建立可直接進入各單元的完整入口。</p>
+      </div>
+      <div class="stats" aria-label="網站統計">
+        <div class="stat">
+          <strong>6</strong>
+          <span>練習頁面</span>
+        </div>
+        <div class="stat">
+          <strong>2</strong>
+          <span>學習分類</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <label class="search" for="siteSearch">
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m21 21-4.35-4.35m1.35-5.65a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+        </svg>
+        <input id="siteSearch" type="search" placeholder="搜尋單元，例如：整數、三角、相似" autocomplete="off">
+      </label>
+      <a class="quick-link" href="四則運算.html">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 12h14M12 5v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+        </svg>
+        開始四則運算
+      </a>
+    </div>
+
+    <main aria-live="polite">
+      <section data-section>
+        <div class="section-head">
+          <h2>四則運算</h2>
+          <span class="count">4 個頁面</span>
+        </div>
+        <div class="grid">
+          <a class="card" href="四則運算.html" data-title="四則運算 基礎運算 加減乘除">
+            <span class="badge blue" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24">
+                <path d="M5 12h14M12 5v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+              </svg>
+            </span>
+            <span>
+              <span class="card-title">四則運算</span>
+              <span class="card-meta">基礎加、減、乘、除練習</span>
+            </span>
+            <span class="arrow" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24">
+                <path d="M9 18l6-6-6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+            </span>
+          </a>
+
+          <a class="card" href="整數四則運算.html" data-title="整數四則運算 整數 加減乘除">
+            <span class="badge green" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24">
+                <path d="M4 7h16M4 17h16M8 3v18M16 3v18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+              </svg>
+            </span>
+            <span>
+              <span class="card-title">整數四則運算</span>
+              <span class="card-meta">整數題型練習入口</span>
+            </span>
+            <span class="arrow" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24">
+                <path d="M9 18l6-6-6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+            </span>
+          </a>
+
+          <a class="card" href="整數四則運算1.html" data-title="整數四則運算1 整數 第一版 進階">
+            <span class="badge amber" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24">
+                <path d="M7 8h10M7 12h10M7 16h6M5 3h14a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+              </svg>
+            </span>
+            <span>
+              <span class="card-title">整數四則運算 1</span>
+              <span class="card-meta">依檔名保留的整數練習版本</span>
+            </span>
+            <span class="arrow" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24">
+                <path d="M9 18l6-6-6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+            </span>
+          </a>
+
+          <a class="card" href="整數四則運算2.html" data-title="整數四則運算2 整數 第二版 進階">
+            <span class="badge rose" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24">
+                <path d="M7 8h10M7 12h10M7 16h6M5 3h14a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+              </svg>
+            </span>
+            <span>
+              <span class="card-title">整數四則運算 2</span>
+              <span class="card-meta">依檔名保留的整數練習版本</span>
+            </span>
+            <span class="arrow" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24">
+                <path d="M9 18l6-6-6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+            </span>
+          </a>
+        </div>
+      </section>
+
+      <section data-section>
+        <div class="section-head">
+          <h2>幾何與三角</h2>
+          <span class="count">2 個頁面</span>
+        </div>
+        <div class="grid">
+          <a class="card" href="相似三角形.html" data-title="相似三角形 幾何 比例">
+            <span class="badge green" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24">
+                <path d="M12 4 3 20h18L12 4Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path>
+              </svg>
+            </span>
+            <span>
+              <span class="card-title">相似三角形</span>
+              <span class="card-meta">幾何比例與相似概念練習</span>
+            </span>
+            <span class="arrow" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24">
+                <path d="M9 18l6-6-6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+            </span>
+          </a>
+
+          <a class="card" href="三角函數.html" data-title="三角函數 三角 sin cos tan">
+            <span class="badge blue" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24">
+                <path d="M4 18h16M6 18 18 6M8 18a10 10 0 0 1 10-10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+              </svg>
+            </span>
+            <span>
+              <span class="card-title">三角函數</span>
+              <span class="card-meta">三角函數相關練習</span>
+            </span>
+            <span class="arrow" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24">
+                <path d="M9 18l6-6-6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+            </span>
+          </a>
+        </div>
+      </section>
+
+      <p class="empty" id="emptyState">找不到符合搜尋條件的頁面。</p>
+    </main>
+
+    <footer>
+      目錄檔：index.html。原始練習頁面維持在同一層資料夾中，可直接由此入口開啟。
+    </footer>
+  </div>
+
+  <script>
+    const searchInput = document.querySelector("#siteSearch");
+    const cards = Array.from(document.querySelectorAll(".card"));
+    const sections = Array.from(document.querySelectorAll("[data-section]"));
+    const emptyState = document.querySelector("#emptyState");
+
+    searchInput.addEventListener("input", () => {
+      const keyword = searchInput.value.trim().toLowerCase();
+      let visibleCards = 0;
+
+      cards.forEach((card) => {
+        const text = card.dataset.title.toLowerCase();
+        const isVisible = !keyword || text.includes(keyword);
+        card.hidden = !isVisible;
+        if (isVisible) visibleCards += 1;
+      });
+
+      sections.forEach((section) => {
+        const hasVisibleCard = Array.from(section.querySelectorAll(".card")).some((card) => !card.hidden);
+        section.hidden = !hasVisibleCard;
+      });
+
+      emptyState.style.display = visibleCards === 0 ? "block" : "none";
+    });
+  </script>
+</body>
+</html>
