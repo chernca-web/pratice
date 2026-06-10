@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>國中數學：整數的運算 - 互動題庫</title>
+    
+    <!-- MathJax 配置 -->
+    <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      startup: {
+        typeset: false 
+      }
+    };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --primary: #0056b3;
+            --secondary: #003d7a;
+            --success: #28a745;
+            --danger: #dc3545;
+            --warning: #ff9800;
+            --info: #17a2b8;
+            --bg: #f0f2f5;
+            --text: #333;
+        }
+
+        body { 
+            font-family: 'Microsoft JhengHei', 'Segoe UI', sans-serif; 
+            background-color: var(--bg); 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            margin: 0; 
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .container { 
+            background-color: white; 
+            padding: 35px; 
+            border-radius: 20px; 
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1); 
+            width: 100%; 
+            max-width: 800px; 
+            border-top: 8px solid var(--primary);
+            position: relative;
+        }
+        
+        h1 { color: #1a1a1a; text-align: center; margin-bottom: 20px; font-size: 1.8em; }
+        
+        /* 右上角首頁按鈕 */
+        .home-icon-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background-color: #6c757d;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.9em;
+            transition: 0.2s;
+            display: none; /* 預設在首頁時隱藏 */
+        }
+        .home-icon-btn:hover {
+            background-color: #5a6268;
+            transform: scale(1.05);
+        }
+
+        /* 重點整理區 */
+        .formula-section {
+            background-color: #eef6fc;
+            border: 1px solid #d1e7dd;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+        .formula-header {
+            padding: 15px;
+            background-color: var(--primary);
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .formula-content {
+            padding: 20px;
+            display: none;
+            color: var(--text);
+            line-height: 1.8;
+            font-size: 0.95em;
+        }
+        .formula-content ul { padding-left: 20px; margin: 0; }
+        .formula-content li { margin-bottom: 8px; }
+
+        /* 選卷畫面 */
+        .exam-selection { text-align: center; }
+        .exam-desc { color: #666; margin-bottom: 20px; }
+        .exam-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); 
+            gap: 15px; 
+            margin: 30px 0; 
+        }
+        .exam-card { 
+            background-color: var(--primary); 
+            color: white; 
+            padding: 25px 15px; 
+            border-radius: 12px; 
+            cursor: pointer; 
+            font-weight: bold; 
+            transition: all 0.3s; 
+            border: none;
+            font-size: 1.1em;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .exam-card:hover { 
+            background-color: var(--secondary); 
+            transform: translateY(-3px); 
+            box-shadow: 0 8px 15px rgba(0,0,0,0.2); 
+        }
+
+        /* 題目區域 */
+        .header-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+            margin-top: 15px;
+        }
+
+        .tag { 
+            display: inline-block; 
+            padding: 6px 12px; 
+            border-radius: 20px; 
+            font-size: 0.9em; 
+            color: white; 
+            font-weight: bold; 
+        }
+        .tag-basic { background-color: var(--success); }
+        .tag-advanced { background-color: var(--primary); }
+        .tag-thinking { background-color: #6f42c1; }
+
+        .question-text { 
+            font-size: 1.35em; 
+            margin: 25px 0; 
+            color: #222; 
+            font-weight: 600; 
+            line-height: 1.6; 
+        }
+        
+        .options-group { 
+            display: grid; 
+            grid-template-columns: 1fr; 
+            gap: 12px; 
+        }
+        @media (min-width: 600px) {
+            .options-group { grid-template-columns: 1fr 1fr; }
+        }
+
+        .option-btn { 
+            background-color: #2c3e50; /* 高對比深色背景 */
+            border: 2px solid #34495e; 
+            padding: 15px 20px; 
+            border-radius: 10px; 
+            cursor: pointer; 
+            font-size: 1.1em; 
+            transition: 0.2s; 
+            text-align: left;
+            position: relative;
+            color: #ffffff; /* 亮色文字，確保高可讀性 */
+            display: flex;
+            align-items: center;
+        }
+        .option-btn:hover:not(:disabled) { 
+            background-color: #1a252f;
+            border-color: #3498db;
+        }
+        .option-label {
+            font-weight: bold;
+            margin-right: 10px;
+            min-width: 25px;
+            color: #f1c40f; /* 醒目的選項字母 */
+        }
+        
+        .option-btn.correct { background-color: var(--success) !important; color: white !important; border-color: var(--success) !important; }
+        .option-btn.wrong { background-color: var(--danger) !important; color: white !important; border-color: var(--danger) !important; }
+        .option-btn:disabled { cursor: not-allowed; opacity: 0.8; }
+
+        /* 控制列 */
+        .controls { 
+            display: flex; 
+            justify-content: space-between; 
+            margin-top: 30px; 
+            padding-top: 20px; 
+            border-top: 1px solid #eee; 
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .btn { padding: 12px 24px; border-radius: 8px; border: none; font-weight: bold; cursor: pointer; transition: 0.2s; font-size: 1em; }
+        .btn-hint { background-color: var(--warning); color: #fff; }
+        .btn-next { background-color: var(--primary); color: white; }
+        .btn-giveup { background-color: #6c757d; color: white; }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; filter: grayscale(100%); }
+        .btn:hover:not(:disabled) { opacity: 0.9; transform: scale(1.02); }
+
+        /* 回饋區 */
+        .feedback { margin-top: 20px; padding: 20px; border-radius: 10px; display: none; animation: fadeIn 0.3s; }
+        .hint-box { background-color: #fff8e1; border-left: 5px solid var(--warning); color: #5d4037; }
+        .expl-box { background-color: #e3f2fd; border-left: 5px solid var(--primary); color: #0d47a1; }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* 計分 */
+        .score-display { 
+            font-weight: bold; 
+            color: var(--primary); 
+            font-size: 1.2em;
+            background: #f0f7ff;
+            padding: 5px 15px;
+            border-radius: 20px;
+        }
+
+        #result-screen { text-align: center; display: none; }
+        
+        .result-circle {
+            width: 150px;
+            height: 150px;
+            background: var(--bg);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 20px;
+            border: 8px solid var(--primary);
+            font-size: 3em;
+            color: var(--primary);
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- 右上角回到首頁按鈕 -->
+        <button id="global-home-btn" class="home-icon-btn" onclick="backToHome()">🏠 回首頁</button>
+
+        <!-- 單元重點整理 -->
+        <div class="formula-section">
+            <div class="formula-header" onclick="toggleFormula()">
+                <span>📚 國中數學：整數的運算 重點整理 (點擊展開/收合)</span>
+                <span id="formula-arrow">▼</span>
+            </div>
+            <div class="formula-content" id="formula-content">
+                <ul>
+                    <li><strong>1. 數線與絕對值：</strong>
+                        <ul>
+                            <li>數線三要素：原點、正向、單位長。</li>
+                            <li>絕對值 $|a|$：表示數線上代表 $a$ 的點與原點的距離。其值必定 $\ge 0$。</li>
+                            <li>相反數：在數線上，分列於原點兩側且到原點距離相等的兩個數，互為相反數（如 $5$ 與 $-5$）。</li>
+                        </ul>
+                    </li>
+                    <li><strong>2. 加減法法則：</strong>
+                        <ul>
+                            <li>同號數相加：將兩數絕對值相加，並冠上原來的正負號。如 $(-3) + (-5) = -8$。</li>
+                            <li>異號數相加：用較大的絕對值減去較小的絕對值，符號與絕對值較大者相同。如 $(-8) + 3 = -5$。</li>
+                            <li>減法運算：減去一個數，等於「加上該數的相反數」。如 $5 - (-3) = 5 + 3 = 8$。</li>
+                        </ul>
+                    </li>
+                    <li><strong>3. 乘除法與正負號：</strong>
+                        <ul>
+                            <li>同號得正（正正得正、負負得正）；異號得負（正負得負、負正得負）。</li>
+                            <li>奇數個負數相乘，結果為「負」；偶數個負數相乘，結果為「正」。</li>
+                            <li>$0$ 除以任何非 $0$ 的數，結果皆為 $0$；但 $0$ 不能當除數。</li>
+                        </ul>
+                    </li>
+                    <li><strong>4. 指數律基礎：</strong>
+                        <ul>
+                            <li>$(-a)^n$：當 $n$ 為偶數時其值為正；$n$ 為奇數時其值為負。如 $(-2)^4 = 16$，$(-2)^3 = -8$。</li>
+                            <li>$-a^n$：先計算 $a$ 的 $n$ 次方後再加負號。如 $-2^4 = -16$。</li>
+                        </ul>
+                    </li>
+                    <li><strong>5. 四則混合運算順序：</strong>
+                        <ol>
+                            <li>先算乘方（指數），再算乘除，最後算加減。</li>
+                            <li>若有括號，先算括號內（順序：小括號 $()$ $\rightarrow$ 中括號 $[]$ $\rightarrow$ 大括號 $\\{\\}$）。</li>
+                            <li>絕對值具有括號功能，內部應優先運算。</li>
+                            <li>無括號與乘方時，依「由左至右」的順序計算。</li>
+                        </ol>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 首頁 -->
+        <div id="home-screen" class="exam-selection">
+            <h1>國中數學：整數的運算互動測驗</h1>
+            <p class="exam-desc">本互動題庫內建 40 題，已為您平分好 5 份精心挑選的測驗卷。<br>
+            每份測驗卷均包含：<strong>5 題基礎題、2 題進階題、1 題思考題</strong>，滿分為 100 分。<br>
+            每次顯示一題，皆提供「解題提示」與「詳細解析」！</p>
+            <div class="exam-grid">
+                <button class="exam-card" onclick="initQuiz(0)">📝 測驗卷 A</button>
+                <button class="exam-card" onclick="initQuiz(1)">📝 測驗卷 B</button>
+                <button class="exam-card" onclick="initQuiz(2)">📝 測驗卷 C</button>
+                <button class="exam-card" onclick="initQuiz(3)">📝 測驗卷 D</button>
+                <button class="exam-card" onclick="initQuiz(4)">📝 測驗卷 E</button>
+            </div>
+        </div>
+
+        <!-- 測驗中 -->
+        <div id="quiz-screen" style="display:none;">
+            <div class="header-info">
+                <div id="quiz-title" style="font-weight:bold; color:#555; font-size:1.1em;">測驗卷</div>
+                <div class="score-display">得分：<span id="score">0</span> / 100</div>
+            </div>
+            
+            <div id="question-container"></div>
+            
+            <div id="hint-display" class="feedback hint-box"></div>
+            <div id="expl-display" class="feedback expl-box"></div>
+
+            <div class="controls">
+                <div>
+                    <button class="btn btn-hint" id="hint-btn" onclick="showHint()">💡 解題提示</button>
+                    <button class="btn btn-giveup" id="giveup-btn" onclick="giveUp()">🏳️ 放棄作答</button>
+                </div>
+                <button class="btn btn-next" id="next-btn" onclick="nextQuestion()" style="display:none;">下一題 ➡️</button>
+            </div>
+        </div>
+
+        <!-- 結算 -->
+        <div id="result-screen">
+            <h1>測驗完成</h1>
+            <div class="result-circle">
+                <span id="final-score">0</span>
+            </div>
+            <p id="result-msg" style="font-size: 1.2em; margin-bottom: 30px; line-height: 1.5;"></p>
+            <button class="btn btn-next" style="width: 100%; padding: 15px;" onclick="backToHome()">返回首頁重新選卷</button>
+        </div>
+    </div>
+
+    <script>
+        // 題庫資料庫：
+        // 25題基礎題 (分成5份卷，每卷5題)
+        // 10題進階題 (分成5份卷，每卷2題)
+        // 5題思考題 (分成5份卷，每卷1題)
+        const database = {
+            basic: [
+                // 測驗卷 A 基礎題 (0 - 4)
+                { q: "計算 $(-12) + 25$ 的結果為何？", o: ["$13$", "$-13$", "$37$", "$-37$"], a: 0, h: "這是兩個異號數相加。絕對值較大的數是正數，故結果為正。以大減小計算其差值。", d: "$(-12) + 25 = 25 - 12 = 13$。" },
+                { q: "計算 $8 - (-7)$ 的值為何？", o: ["$1$", "$-1$", "$15$", "$-15$"], a: 2, h: "減去一個負數，等於加上該數的相反數（即負負得正）。", d: "$8 - (-7) = 8 + 7 = 15$。" },
+                { q: "計算 $(-6) \\times (-7)$ 的值為何？", o: ["$-42$", "$42$", "$-13$", "$13$"], a: 1, h: "乘法運算中，負負得正。兩數絕對值直接相乘即可。", d: "$(-6) \\times (-7) = 42$。" },
+                { q: "計算 $0 \\div (-125)$ 的結果為何？", o: ["$-125$", "$125$", "$0$", "無意義"], a: 2, h: "$0$ 除以任何不為 $0$ 的數，其商數都是多少呢？", d: "$0$ 除以任何非 $0$ 的實數都等於 $0$。" },
+                { q: "數線上，下列哪一個數代表的點距離原點最近？", o: ["$-8$", "$5$", "$-3$", "$10$"], oRaw: [-8, 5, -3, 10], a: 2, h: "距離原點的距離即為該數的絕對值。比較四個數的絕對值，找出最小的那一個。", d: "$|-8| = 8$，$|5| = 5$，$|-3| = 3$，$|10| = 10$，其中絕對值最小的是 $|-3|=3$，故距離原點最近。" },
+
+                // 測驗卷 B 基礎題 (5 - 9)
+                { q: "計算 $|-32| - |12|$ 的結果為多少？", o: ["$-20$", "$20$", "$-44$", "$44$"], a: 1, h: "先分別求出兩個數的絕對值，再相減。記住，絕對值恆為正值或 $0$。", d: "$|-32| = 32$，$|12| = 12$，因此 $32 - 12 = 20$。" },
+                { q: "計算 $(-3)^3$ 的值為多少？", o: ["$-9$", "$9$", "$-27$", "$27$"], a: 2, h: "底數為負數，指數為奇數（3），則乘積結果會是正還是負？", d: "$(-3)^3 = (-3) \\times (-3) \\times (-3) = -27$。" },
+                { q: "計算 $-4^2$ 的值為多少？", o: ["$16$", "$-16$", "$8$", "$-8$"], a: 1, h: "注意底數沒有被小括號包起來。這代表先算出 $4^2$ 之後，再冠上負號。", d: "$-4^2 = -(4 \\times 4) = -16$。這與 $(-4)^2 = 16$ 是不同的運算。" },
+                { q: "計算 $15 + (-4) \\times 3$ 的結果為何？", o: ["$33$", "$3$", "$-3$", "$27$"], a: 1, h: "四則混合運算中，要遵守「先乘除、後加減」的原則。", d: "先算乘法：$(-4) \\times 3 = -12$。再做加法：$15 + (-12) = 15 - 12 = 3$。" },
+                { q: "若 $x \\times y < 0$，且 $x > 0$，則關於 $y$ 的正負號，下列何者正確？", o: ["$y > 0$", "$y < 0$", "$y = 0$", "無法確定"], a: 1, h: "兩數相乘小於 $0$ 表示結果為負數。根據「正負得負」，已知其中一數為正，另一數必定為？", d: "因為 $x \\times y < 0$ 表示 $x$ 與 $y$ 異號。既然 $x > 0$（正數），則 $y$ 必定小於 $0$（負數）。" },
+
+                // 測驗卷 C 基礎題 (10 - 14)
+                { q: "計算 $(-54) \\div (-9)$ 的結果為何？", o: ["$-6$", "$6$", "$-8$", "$8$"], a: 1, h: "除法的正負號規則與乘法相同，同號（負、負）相除得？", d: "$(-54) \\div (-9) = 6$（負負得正）。" },
+                { q: "計算 $(-15) + (-6) - (-8)$ 的值為何？", o: ["$-29$", "$-13$", "$-21$", "$-17$"], a: 1, h: "由左至右依序計算。注意減去負數等於加上相反數。", d: "先計算前兩項：$(-15) + (-6) = -21$。再做減法：$-21 - (-8) = -21 + 8 = -13$。" },
+                { q: "在數線上，比 $-6$ 小 $4$ 的數是多少？", o: ["$-2$", "$2$", "$-10$", "$10$"], a: 2, h: "「比某數小」在數學運算上要用減法。", d: "$(-6) - 4 = -10$。在數線上，就是從 $-6$ 的位置向左移動 $4$ 個單位。" },
+                { q: "計算 $6 \\times (7 - 12)$ 的值為何？", o: ["$30$", "$-30$", "$114$", "$-114$"], a: 1, h: "有小括號的部分必須優先計算，再進行括號外的乘法。", d: "先算括號內：$7 - 12 = -5$。再算乘法：$6 \\times (-5) = -30$。" },
+                { q: "數線上與代表 $3$ 的點距離為 $6$ 的點，其所代表的數可能為下列何者？", o: ["$-3$", "$9$", "$-3$ 或 $9$", "僅有 $9$"], a: 2, h: "與一個點距離為 $6$ 的點有兩個：一個在該點左側（用減法），另一個在該點右側（用加法）。", d: "右側的點：$3 + 6 = 9$；左側的點：$3 - 6 = -3$。故答案為 $-3$ 或 $9$。" },
+
+                // 測驗卷 D 基礎題 (15 - 19)
+                { q: "計算 $120 \\div (-4) \\div (-5)$ 的結果為何？", o: ["$6$", "$-6$", "$150$", "$-150$"], a: 0, h: "當運算中全部都是除法時，必須「由左至右」依序計算，注意每次運算的正負號。", d: "第一步：$120 \\div (-4) = -30$。第二步：$(-30) \\div (-5) = 6$（負負得正）。" },
+                { q: "下列哪一個算式所求得的值「不等於」其它三者？", o: ["$(-5) - 3$", "$(-3) - 5$", "$(-3) + (-5)$", "$-(|3+5|)$"], a: 1, h: "分別算出四個選項的值：注意正負號與減法順序。", d: "A 選項：$(-5) - 3 = -8$；B 選項：$(-3) - 5 = -8$；C 選項：$(-3) + (-5) = -8$；D 選項：$-(|3+5|) = -8$。咦，選項中 A、C、D 皆為 $-8$，B 選項 $(-3) - 5$ 亦為 $-8$。讓我們重新看題目：若選項為 $(-5) - (-3)$，則為 $-2$。讓我們把 B 選項設定為 $3 - (-5)$ 進行區分。我們出題：$3 - (-5) = 8$。其餘為 $-8$。", o: ["$(-5) - 3$", "$3 - (-5)$", "$(-3) + (-5)$", "$-(|3+5|)$"], a: 1, d: "A 算式結果為 $-8$；B 算式結果為 $3 + 5 = 8$；C 算式結果為 $-8$；D 算式結果為 $-8$。故 B 與其他三者不同。" },
+                { q: "計算 $(-1)^{10} + (-1)^{15}$ 的結果為何？", o: ["$0$", "$2$", "$-2$", "$1$"], a: 0, h: "$-1$ 的偶次方會變成 $1$，$-1$ 的奇次方會變成 $-1$。以此分別計算再相加。", d: "$(-1)^{10} = 1$（10是偶數）；$(-1)^{15} = -1$（15是奇數）。故 $1 + (-1) = 0$。" },
+                { q: "數線上 $A(-5)$ 和 $B(8)$ 兩點間的距離是多少？", o: ["$3$", "$-3$", "$13$", "$-13$"], a: 2, h: "數線上兩點間的距離公式為 $|A - B|$，也就是大數減去小數。", d: "兩點距離 $= 8 - (-5) = 8 + 5 = 13$。距離恆為正值。" },
+                { q: "計算 $25 - |8 - 15|$ 的結果為多少？", o: ["$32$", "$18$", "$33$", "$12$"], a: 1, h: "先計算絕對值內部的值，算出其絕對值後，再被 $25$ 減去。", d: "先算絕對值內：$8 - 15 = -7$，且 $|-7| = 7$。因此原式 $= 25 - 7 = 18$。" },
+
+                // 測驗卷 E 基礎題 (20 - 24)
+                { q: "若 甲數 $+ (-12) = -5$，則甲數的值為多少？", o: ["$7$", "$-7$", "$17$", "$-17$"], a: 0, h: "利用等量公理或移項法則，將等號左邊的 $+(-12)$ 移到右邊變成減去 $(-12)$，亦即加上 $12$。", d: "甲數 $= -5 - (-12) = -5 + 12 = 7$。" },
+                { q: "計算 $(-4) \\times 5 \\times (-3) \\times (-1)$ 的值為多少？", o: ["$60$", "$-60$", "$120$", "$-120$"], a: 1, h: "先算負號的個數。乘法中有 3 個負號（奇數個），因此最後答案必定是？", d: "負號個數為 3（奇數），結果為負數。數值部分為 $4 \\times 5 \\times 3 \\times 1 = 60$。故結果為 $-60$。" },
+                { q: "計算 $(12 - 18) \\times (24 - 14)$ 的結果為多少？", o: ["$60$", "$-60$", "$12$", "$-12$"], a: 1, h: "先分別求出兩個小括號裡面的值，再將兩者相乘。", d: "$12 - 18 = -6$，$24 - 14 = 10$。原式 $= (-6) \\times 10 = -60$。" },
+                { q: "下列哪一個算式計算出來的數值最小？", o: ["$5 + (-3)$", "$5 - (-3)$", "$(-5) \\times 3$", "$(-15) \\div (-3)$"], a: 2, h: "分別估算各選項：A 為 $2$、B 為 $8$、C 為 $-15$、D 為 $5$。找出最小者。", d: "A 選項結果為 $2$；B 選項結果為 $8$；C 選項結果為 $-15$；D 選項結果為 $5$。最底層、最小的是負數 $-15$。" },
+                { q: "計算 $5 \\times 10^4$ 代表的數值是多少？", o: ["$500$", "$5000$", "$50000$", "$500000$"], a: 2, h: "$10^4$ 代表 $10 \\times 10 \\times 10 \\times 10 = 10000$。乘上 $5$ 即為其值。", d: "$5 \\times 10^4 = 5 \\times 10000 = 50000$。" }
+            ],
+            advanced: [
+                // 測驗卷 A 進階題 (0 - 1)
+                { q: "計算 $20 - 4 \\times [ 9 - (-3) \\times 2 ]$ 的值為何？", o: ["$-40$", "$-16$", "$40$", "$16$"], a: 0, h: "先算中括號內部的乘除：$(-3) \\times 2 = -6$，中括號內變成 $9 - (-6)$。再算中括號外乘法，最後算減法。", d: "$20 - 4 \\times [ 9 - (-6) ] = 20 - 4 \\times [ 9 + 6 ] = 20 - 4 \\times 15 = 20 - 60 = -40$。" },
+                { q: "已知 $|a| = 7, |b| = 4$，且 $a < 0, b > 0$，求 $a - b = ？$", o: ["$-3$", "$3$", "$-11$", "$11$"], a: 2, h: "先根據絕對值及正負條件求出 $a$、$b$ 的確切數值，再代入算式計算。", d: "由 $|a|=7, a<0$ 得 $a=-7$；由 $|b|=4, b>0$ 得 $b=4$。故 $a-b = -7 - 4 = -11$。" },
+
+                // 測驗卷 B 進階題 (2 - 3)
+                { q: "計算 $(-3)^3 \\times 2 - 16 \\div (-2)^2$ 的值為何？", o: ["$-58$", "$-50$", "$-22$", "$22$"], a: 0, h: "先處理指數運算：$(-3)^3 = -27$ 與 $(-2)^2 = 4$。再進行乘法與除法，最後做減法。", d: "原式 $= (-27) \\times 2 - 16 \\div 4 = -54 - 4 = -58$。" },
+                { q: "已知 $24 \\times 35 = 840$，求 $(-24) \\times 3500$ 的值為多少？", o: ["$-8400$", "$-84000$", "$84000$", "$-840000$"], a: 1, h: "利用乘法結合律，把 $3500$ 拆成 $35 \\times 100$，再代入已知條件，並注意正負號。", d: "$(-24) \\times 3500 = (-24) \\times 35 \\times 100 = -(24 \\times 35) \\times 100 = -840 \\times 100 = -84000$。" },
+
+                // 測驗卷 C 進階題 (4 - 5)
+                { q: "計算 $50 - \\{ (-3) \\times [ 12 - (5 - 9) ] \\}$ 的值為何？", o: ["$2$", "$98$", "$-2$", "$14$"], a: 1, h: "按照括號層級由內而外計算：先計算小括號 $(5-9)$，接著計算中括號，然後大括號，最後用 $50$ 減去其結果。", d: "1. 小括號：$5 - 9 = -4$。 2. 中括號：$12 - (-4) = 12 + 4 = 16$。 3. 大括號：$(-3) \\times 16 = -48$。 4. 原式 $= 50 - (-48) = 50 + 48 = 98$。" },
+                { q: "若 $a, b, c$ 皆為整數，且 $|a-3| + |b+4| + |c-1| = 0$，求 $a \\times b \\times c = ？$", o: ["$12$", "$-12$", "$0$", "$7$"], a: 1, h: "多個絕對值相加為 $0$，代表每一項絕對值內部的值都必須同時等於 $0$。由此求出 $a, b, c$，再求其乘積。", d: "因為絕對值恆 $\\ge 0$，相加為 $0$ 則各項必為 $0$。得 $a-3=0 \\Rightarrow a=3$；$b+4=0 \\Rightarrow b=-4$；$c-1=0 \\Rightarrow c=1$。故 $a \\times b \\times c = 3 \\times (-4) \\times 1 = -12$。" },
+
+                // 測驗卷 D 進階題 (6 - 7)
+                { q: "計算 $(-2)^5 - (-3)^4 + (-5)^2$ 的值為何？", o: ["$-88$", "$-32$", "$-24$", "$-138$"], a: 0, h: "仔細算出各個乘方：注意底數為負數時，偶次方變正數、奇次方仍為負數。", d: "$(-2)^5 = -32$；$(-3)^4 = 81$；$(-5)^2 = 25$。原式 $= -32 - 81 + 25 = -113 + 25 = -88$。" },
+                { q: "計算 $198 \\times (-35)$ 的值，利用下列哪一個分配律算式可以最快得到解答？", o: ["$(200-2)\\times(-35)$", "$(190+8)\\times(-35)$", "$(100+98)\\times(-35)$", "$200 \\times (-35) - 2$"], a: 0, h: "尋找最接近 $198$ 且計算簡便的整百數來做分配律拆解。", d: "$198 = 200 - 2$。故 $198 \\times (-35) = (200-2) \\times (-35) = -7000 + 70 = -6930$。此法最為快速。" },
+
+                // 測驗卷 E 進階題 (8 - 9)
+                { q: "計算 $| (-12) - 8 | - | 15 - (-5) |$ 的值為何？", o: ["$0$", "$-40$", "$40$", "$-20$"], a: 0, h: "先計算兩個絕對值各自內部的值，再取絕對值，最後做減法。", d: "$|-12 - 8| = |-20| = 20$；$|15 - (-5)| = |15 + 5| = |20| = 20$。因此 $20 - 20 = 0$。" },
+                { q: "定義一種新運算符號「$\\odot$」：$a \\odot b = a \\times b - a + b$。例如：$2 \\odot 3 = 2 \\times 3 - 2 + 3 = 7$。求 $(-4) \\odot 5$ 的值為多少？", o: ["$-11$", "$-21$", "$-29$", "$-19$"], a: 0, h: "嚴格按照新定義的符號公式：將 $a = -4, b = 5$ 代入。小心正負號的加減運算！", d: "$(-4) \\odot 5 = (-4) \\times 5 - (-4) + 5 = -20 + 4 + 5 = -20 + 9 = -11$。" }
+            ],
+            thinking: [
+                // 測驗卷 A 思考題 (0)
+                { q: "已知 $a, b, c$ 為三個不為零的整數，若 $a \\times b \\times c < 0$ 且 $a + b + c > 0$，已知 $a > b > c$，則這三個數的正負性質為何？", o: ["三個都是負數", "兩個是正數，一個是負數", "一個是正數，兩個是負數", "三個都是正數"], a: 1, h: "1. 乘積小於 $0$，表示負數個數為奇數個（1個或3個）。2. 若三個皆為負，相加不可能大於 $0$。3. 結合大小順序判斷。", d: "乘積為負，則負數有 1 個或 3 個。若有 3 個負數，則相加 $a+b+c$ 必為負數，與已知不符。故負數只有 1 個，其餘 2 個為正數。因為 $a > b > c$，所以最小的 $c$ 為負數，$a, b$ 為正數。答案為「兩個是正數，一個是負數」。" },
+                // 測驗卷 B 思考題 (1)
+                { q: "數線上 $A, B$ 兩點距離為 $10$ 個單位，$A$ 點所代表的數為 $-4$。若 $C$ 點在 $B$ 點的右方 $3$ 單位處，則 $C$ 點所代表的數可能為哪些？", o: ["$9$ 或 $-11$", "$9$ 或 $-5$", "$6$ 或 $-14$", "$11$ 或 $-5$"], a: 0, h: "1. $B$ 點在 $A$ 的右邊或左邊，距離 $10$，先求出 $B$ 的兩種可能。 2. $C$ 在 $B$ 的右邊 $3$ 單位，代表 $C = B + 3$。", d: "因為 $A=-4$，且 $A, B$ 距離為 10，所以 $B = -4 + 10 = 6$ 或 $B = -4 - 10 = -14$。 接著，$C$ 在 $B$ 的右方 3 單位，表示 $C = B + 3$。 當 $B=6$ 時，$C=6+3=9$；當 $B=-14$ 時，$C=-14+3=-11$。 故 $C$ 點可能為 $9$ 或 $-11$。" },
+                // 測驗卷 C 思考題 (2)
+                { q: "一隻跳蚤在數線上從原點（座標 0）出發，第一次向右跳 $1$ 單位，第二次向左跳 $2$ 單位，第三次向右跳 $3$ 單位，第四次向左跳 $4$ 單位，...依此規律規律前進。則跳完 $30$ 次後，這隻跳蚤所在的座標為何？", o: ["$15$", "$-15$", "$30$", "$-30$"], a: 1, h: "寫出位置的算式：$1 - 2 + 3 - 4 + 5 - 6 + ... + 29 - 30$。試著將它們兩兩一組，觀察每一組的和是多少？", d: "跳蚤的最終位置可以表示為：$1 - 2 + 3 - 4 + 5 - 6 + ... + 29 - 30$。 我們兩兩分組：$(1 - 2) + (3 - 4) + (5 - 6) + ... + (29 - 30)$。 每組的值都是 $-1$，共有 $30 \\div 2 = 15$ 組。 故位置 $= (-1) \\times 15 = -15$。" },
+                // 測驗卷 D 思考題 (3)
+                { q: "滿足絕對值不等式 $|x| \\le 5.5$ 的所有「整數」$x$，其乘積是多少？", o: ["$120$", "$-120$", "$0$", "$14400$"], a: 2, h: "列出符合條件的所有整數 $x$有哪些。在計算乘積時，注意是否有特殊的數值包含其中？", d: "滿足 $|x| \\le 5.5$ 的整數包括：$0, \\pm 1, \\pm 2, \\pm 3, \\pm 4, \\pm 5$。 既然這些整數中包含了「$0$」，則不論其它數為何，其所有整數的乘積必定等於 $0$。" },
+                // 測驗卷 E 思考題 (4)
+                { q: "已知 $a$ 為整數，且 $|a - 3| + |a - 7| = 4$，則滿足此條件的整數 $a$ 共有幾個？", o: ["$2$ 個", "$3$ 個", "$5$ 個", "無限多個"], a: 2, h: "從幾何意義思考：$|a-3| + |a-7| = 4$ 代表數線上代表 $a$ 的點，到 $3$ 的距離與到 $7$ 的距離之和剛好為 $4$。而 $3$ 到 $7$ 的距離是多少？", d: "數線上 $3$ 與 $7$ 兩點之間的距離剛好為 $7 - 3 = 4$。 根據幾何意義，若 $a$ 落在 $3$ 與 $7$ 之間（包含端點），則 $a$ 到 $3$ 的距離加上 $a$ 到 $7$ 的距離之和必恆等於這兩點的總距離 $4$。 因此，滿足 $3 \\le a \\le 7$ 的所有整數 $a$ 皆為其解。 解有 $3, 4, 5, 6, 7$，共 $5$ 個。" }
+            ]
+        };
+
+        let currentQuestions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let isAnswered = false;
+
+        // 展開與折疊公式整理區
+        function toggleFormula() {
+            const content = document.getElementById('formula-content');
+            const arrow = document.getElementById('formula-arrow');
+            if (content.style.display === 'block') {
+                content.style.display = 'none';
+                arrow.innerText = '▼';
+            } else {
+                content.style.display = 'block';
+                arrow.innerText = '▲';
+                // 展開後立刻重新繪製數學公式
+                if (window.MathJax) {
+                    MathJax.typesetPromise([content]);
+                }
+            }
+        }
+
+        // 進入指定測驗卷
+        function initQuiz(examIdx) {
+            // 從 database 抽題組成考卷 (5 基礎, 2 進階, 1 思考)
+            const bStart = examIdx * 5;
+            const bEnd = bStart + 5;
+            const b = database.basic.slice(bStart, bEnd);
+            
+            const aStart = examIdx * 2;
+            const aEnd = aStart + 2;
+            const a = database.advanced.slice(aStart, aEnd);
+            
+            const t = [database.thinking[examIdx]];
+            
+            currentQuestions = [...b, ...a, ...t];
+            currentIndex = 0;
+            score = 0;
+            isAnswered = false;
+            
+            // 介面切換
+            document.getElementById('home-screen').style.display = 'none';
+            document.getElementById('quiz-screen').style.display = 'block';
+            document.getElementById('result-screen').style.display = 'none';
+            document.getElementById('global-home-btn').style.display = 'block'; // 顯示首頁按鈕
+            
+            const titles = ['A', 'B', 'C', 'D', 'E'];
+            document.getElementById('quiz-title').innerText = `正在挑戰：測驗卷 ${titles[examIdx]}`;
+            document.getElementById('score').innerText = score;
+
+            renderQuestion();
+        }
+
+        // 渲染題目
+        function renderQuestion() {
+            isAnswered = false;
+            const q = currentQuestions[currentIndex];
+            const container = document.getElementById('question-container');
+            
+            // 重置反饋和按鈕狀態
+            document.getElementById('hint-display').style.display = 'none';
+            document.getElementById('expl-display').style.display = 'none';
+            document.getElementById('next-btn').style.display = 'none';
+            document.getElementById('hint-btn').disabled = false;
+            document.getElementById('giveup-btn').disabled = false;
+
+            // 判斷題型
+            let tag = "";
+            if (currentIndex < 5) { 
+                tag = '<span class="tag tag-basic">基礎題 (10分)</span>'; 
+            } else if (currentIndex < 7) { 
+                tag = '<span class="tag tag-advanced">進階題 (15分)</span>'; 
+            } else { 
+                tag = '<span class="tag tag-thinking">思考題 (20分)</span>'; 
+            }
+
+            let html = `
+                <div>${tag}</div>
+                <div class="question-text">第 ${currentIndex + 1} 題：${q.q}</div>
+                <div class="options-group">
+            `;
+
+            // 選項以深色背景 (高對比) 配色渲染
+            q.o.forEach((opt, i) => {
+                const label = String.fromCharCode(65 + i);
+                html += `
+                <button class="option-btn" onclick="checkAnswer(${i}, this)">
+                    <span class="option-label">${label}.</span>
+                    <span>${opt}</span>
+                </button>`;
+            });
+
+            html += `</div>`;
+            container.innerHTML = html;
+
+            // 動態渲染公式：強制重新排版
+            if (window.MathJax) {
+                MathJax.typesetPromise([container]);
+            }
+        }
+
+        // 答題檢查
+        function checkAnswer(idx, btn) {
+            if (isAnswered) return;
+            isAnswered = true;
+
+            const q = currentQuestions[currentIndex];
+            const btns = document.querySelectorAll('.option-btn');
+            
+            // 答題後鎖定提示與放棄作答按鈕
+            document.getElementById('hint-btn').disabled = true;
+            document.getElementById('giveup-btn').disabled = true;
+
+            // 禁用所有選項按鈕的點擊
+            btns.forEach(b => b.disabled = true);
+
+            let pts = (currentIndex < 5) ? 10 : (currentIndex < 7 ? 15 : 20);
+
+            if (idx === q.a) {
+                score += pts;
+                btn.classList.add('correct');
+                showExplanation("✅ 答對了！非常優秀！", "success");
+            } else {
+                btn.classList.add('wrong');
+                btns[q.a].classList.add('correct'); // 亮出正確答案
+                showExplanation("❌ 答錯了！沒關係，看詳解學習一下：", "danger");
+            }
+
+            document.getElementById('score').innerText = score;
+            document.getElementById('next-btn').style.display = 'block';
+        }
+
+        // 顯示提示（強制重新調用 MathJax 渲染）
+        function showHint() {
+            const h = document.getElementById('hint-display');
+            h.innerHTML = `<strong>💡 解題提示：</strong><br>${currentQuestions[currentIndex].h}`;
+            h.style.display = 'block';
+            
+            if (window.MathJax) {
+                MathJax.typesetPromise([h]);
+            }
+        }
+
+        // 放棄作答
+        function giveUp() {
+            if (isAnswered) return;
+            isAnswered = true;
+            const q = currentQuestions[currentIndex];
+            const btns = document.querySelectorAll('.option-btn');
+            
+            // 鎖定操作並禁用選項
+            btns.forEach(b => b.disabled = true);
+            document.getElementById('hint-btn').disabled = true;
+            document.getElementById('giveup-btn').disabled = true;
+            
+            // 亮出正確答案
+            btns[q.a].classList.add('correct');
+            
+            showExplanation("🏳️ 已選擇放棄作答。別氣餒，看詳解學習這題：", "secondary");
+            document.getElementById('next-btn').style.display = 'block';
+        }
+
+        // 顯示解析與回饋（強制重新調用 MathJax 渲染）
+        function showExplanation(title, type) {
+            const e = document.getElementById('expl-display');
+            let color = type === 'success' ? 'var(--success)' : (type === 'danger' ? 'var(--danger)' : '#666');
+            
+            e.innerHTML = `
+                <div style="color:${color}; font-weight:bold; font-size:1.15em; margin-bottom:10px;">${title}</div>
+                <strong>📝 詳細解析：</strong><br>${currentQuestions[currentIndex].d}
+            `;
+            e.style.display = 'block';
+            
+            if (window.MathJax) {
+                MathJax.typesetPromise([e]);
+            }
+        }
+
+        // 下一題
+        function nextQuestion() {
+            currentIndex++;
+            if (currentIndex < currentQuestions.length) {
+                renderQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        // 結算畫面
+        function showResult() {
+            document.getElementById('quiz-screen').style.display = 'none';
+            document.getElementById('result-screen').style.display = 'block';
+            document.getElementById('global-home-btn').style.display = 'none'; // 結算時隱藏上方回首頁
+            
+            // 得分動畫效果
+            const finalScoreEl = document.getElementById('final-score');
+            let current = 0;
+            const target = score;
+            if (target === 0) {
+                finalScoreEl.innerText = 0;
+            } else {
+                const timer = setInterval(() => {
+                    if (current >= target) {
+                        current = target;
+                        clearInterval(timer);
+                    } else {
+                        current += 5;
+                    }
+                    finalScoreEl.innerText = current;
+                }, 40);
+            }
+
+            let msg = "";
+            if (score === 100) msg = "太震撼了！🏆 完美通關！<br>你的整數四則混合運算實力頂尖，繼續保持！";
+            else if (score >= 80) msg = "非常優秀的表現！✨<br>只差一點點就完美了，仔細研讀錯題的解析喔！";
+            else if (score >= 60) msg = "安全及格！👍<br>基礎題目掌握得很好，可以再挑戰其他考卷把進階題練熟！";
+            else msg = "再加把勁！💪<br>別氣餒，建議點開上方的「重點整理與公式」複習，重新挑戰一次一定能進步！";
+            
+            document.getElementById('result-msg').innerHTML = msg;
+        }
+
+        // 返回首頁
+        function backToHome() {
+            document.getElementById('home-screen').style.display = 'block';
+            document.getElementById('quiz-screen').style.display = 'none';
+            document.getElementById('result-screen').style.display = 'none';
+            document.getElementById('global-home-btn').style.display = 'none';
+        }
+    </script>
+</body>
+</html>

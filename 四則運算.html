@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1a73e8">
+    <title>國中數學：整數四則運算 - 互動題庫</title>
+    
+    <!-- MathJax 配置：確保公式與符號正確渲染 -->
+    <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: {
+        enableMenu: false
+      },
+      startup: {
+        typeset: true 
+      }
+    };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --primary: #1a73e8;
+            --secondary: #174ea6;
+            --success: #1e8e3e;
+            --danger: #d93025;
+            --warning: #f9ab00;
+            --info: #17a2b8;
+            --bg: #f8f9fa;
+            --text: #202124;
+            --dark-btn: #3c4043;
+            --light-text: #ffffff;
+        }
+
+        body { 
+            font-family: 'Microsoft JhengHei', 'Segoe UI', sans-serif; 
+            background-color: var(--bg); 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            margin: 0; 
+            padding: 15px;
+            box-sizing: border-box;
+            color: var(--text);
+        }
+
+        .container { 
+            background-color: white; 
+            padding: 30px; 
+            border-radius: 16px; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08); 
+            width: 100%; 
+            max-width: 850px; 
+            border-top: 10px solid var(--primary);
+            position: relative;
+        }
+        
+        h1 { color: #1a1a1a; text-align: center; margin-bottom: 20px; font-size: 1.6em; }
+        
+        /* 公式整理區 */
+        .formula-section {
+            background-color: #f1f3f4;
+            border: 1px solid #dadce0;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+        .formula-header {
+            padding: 12px 20px;
+            background-color: var(--primary);
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .formula-content {
+            padding: 20px;
+            display: none;
+            line-height: 1.8;
+            font-size: 0.95em;
+        }
+
+        /* 選卷畫面 */
+        .exam-selection { text-align: center; }
+        .exam-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); 
+            gap: 15px; 
+            margin: 25px 0; 
+        }
+        .exam-card { 
+            background-color: var(--dark-btn); 
+            color: var(--light-text); 
+            padding: 20px; 
+            border-radius: 12px; 
+            cursor: pointer; 
+            font-weight: bold; 
+            border: none;
+            transition: 0.3s;
+            font-size: 1.1em;
+        }
+        .exam-card:hover { background-color: #000; transform: scale(1.05); }
+
+        /* 題目顯示 */
+        .header-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #f1f3f4;
+            padding-bottom: 10px;
+        }
+        .score-display { 
+            font-weight: bold; 
+            color: var(--primary); 
+            background: #e8f0fe;
+            padding: 5px 15px;
+            border-radius: 20px;
+        }
+
+        .tag { 
+            padding: 4px 10px; 
+            border-radius: 4px; 
+            font-size: 0.85em; 
+            color: white; 
+            font-weight: bold;
+            margin-right: 8px;
+        }
+        .tag-basic { background-color: var(--success); }
+        .tag-advanced { background-color: var(--primary); }
+        .tag-thinking { background-color: #7627bb; }
+
+        .question-text { 
+            font-size: 1.3em; 
+            margin: 20px 0; 
+            font-weight: bold; 
+            line-height: 1.5; 
+        }
+        
+        .options-group { 
+            display: grid; 
+            grid-template-columns: 1fr; 
+            gap: 12px; 
+        }
+        @media (min-width: 600px) { .options-group { grid-template-columns: 1fr 1fr; } }
+
+        .option-btn { 
+            background-color: var(--dark-btn); 
+            color: var(--light-text);
+            border: none;
+            padding: 18px; 
+            border-radius: 10px; 
+            cursor: pointer; 
+            font-size: 1.1em; 
+            text-align: left;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+        }
+        .option-btn:hover:not(:disabled) { background-color: #000; }
+        .option-btn.correct { background-color: var(--success) !important; }
+        .option-btn.wrong { background-color: var(--danger) !important; }
+        .option-btn:disabled { cursor: default; opacity: 0.8; }
+
+        .controls { 
+            display: flex; 
+            justify-content: space-between; 
+            margin-top: 30px; 
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .btn { padding: 12px 20px; border-radius: 8px; border: none; font-weight: bold; cursor: pointer; }
+        .btn-hint { background-color: var(--warning); color: #000; }
+        .btn-giveup { background-color: #5f6368; color: white; }
+        .btn-next { background-color: var(--primary); color: white; }
+
+        .feedback { margin-top: 20px; padding: 15px; border-radius: 8px; display: none; }
+        .hint-box { background-color: #fff9c4; border-left: 6px solid var(--warning); }
+        .expl-box { background-color: #e8f0fe; border-left: 6px solid var(--primary); margin-top: 10px; }
+
+        #result-screen { text-align: center; display: none; }
+        .result-score { font-size: 4em; color: var(--primary); font-weight: bold; margin: 20px 0; }
+
+        /* PWA 安裝按鈕樣式 */
+        .install-btn {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            background-color: var(--warning);
+            color: #000;
+            border: none;
+            padding: 14px 22px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1.05em;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.25);
+            cursor: pointer;
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            transition: 0.3s;
+        }
+        .install-btn:hover {
+            transform: scale(1.05);
+            background-color: #f5b027;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- 重點區 -->
+        <div class="formula-section">
+            <div class="formula-header" onclick="toggleFormula()">
+                <span>💡 整數運算重點整理 (複習用)</span>
+                <span id="formula-arrow">▼</span>
+            </div>
+            <div class="formula-content" id="formula-content">
+                <ul>
+                    <li><strong>加減法則：</strong> 同號相加取原號；異號相加取大值號，數字大減小。例：$(-7)+4 = -(7-4) = -3$</li>
+                    <li><strong>乘除法則：</strong> 正正得正、負負得正、正負得負。</li>
+                    <li><strong>指數注意：</strong> $(-2)^2 = 4$ (負數偶次方為正)；$-2^2 = -4$ (負號在次方外)。</li>
+                    <li><strong>運算順序：</strong> 括號內先算 $\rightarrow$ 指數 $\rightarrow$ 乘除 $\rightarrow$ 加減 $\rightarrow$ 由左至右。</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 首頁 -->
+        <div id="home-screen" class="exam-selection">
+            <h1>國中數學：整數的運算題庫</h1>
+            <p>請選擇一份測驗卷開始練習（每卷 100 分滿分）</p>
+            <div class="exam-grid">
+                <button class="exam-card" onclick="startQuiz(0)">測驗卷 1</button>
+                <button class="exam-card" onclick="startQuiz(1)">測驗卷 2</button>
+                <button class="exam-card" onclick="startQuiz(2)">測驗卷 3</button>
+                <button class="exam-card" onclick="startQuiz(3)">測驗卷 4</button>
+                <button class="exam-card" onclick="startQuiz(4)">測驗卷 5</button>
+            </div>
+        </div>
+
+        <!-- 測驗區域 -->
+        <div id="quiz-screen" style="display:none;">
+            <div class="header-info">
+                <div id="exam-label" style="font-weight:bold;">測驗進行中...</div>
+                <div class="score-display">得分：<span id="score">0</span> / 100</div>
+            </div>
+            
+            <div id="question-area"></div>
+            
+            <div id="hint-display" class="feedback hint-box"></div>
+            <div id="expl-display" class="feedback expl-box"></div>
+
+            <div class="controls">
+                <div>
+                    <button class="btn btn-hint" id="hint-btn" onclick="showHint()">💡 提示</button>
+                    <button class="btn btn-giveup" id="giveup-btn" onclick="handleGiveUp()">🏳️ 放棄</button>
+                </div>
+                <button class="btn btn-next" id="next-btn" onclick="nextQuestion()" style="display:none;">下一題 ➡️</button>
+            </div>
+        </div>
+
+        <!-- 結算畫面 -->
+        <div id="result-screen">
+            <h1>測驗結算</h1>
+            <div class="result-score" id="final-score">0</div>
+            <p id="result-msg"></p>
+            <button class="btn btn-next" style="width:100%; margin-top:20px;" onclick="location.reload()">回首頁</button>
+        </div>
+    </div>
+
+    <!-- PWA 浮動安裝按鈕 -->
+    <button id="install-pwa-btn" class="install-btn">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+        安裝題庫 App
+    </button>
+
+    <script>
+        // 題庫設計：25基礎(B), 10進階(A), 5思考(T)
+        // 每份卷：5B (50pt) + 2A (30pt) + 1T (20pt) = 100pt
+        const database = {
+            basic: [
+                {q: "計算 $15 + (-8)$ 的結果為何？", o: ["7", "-7", "23", "-23"], a: 0, h: "正負相加，取數字較大者的符號。", d: "$15 - 8 = 7$"},
+                {q: "計算 $(-12) \\times (-3)$ 的結果為何？", o: ["-36", "36", "-15", "15"], a: 1, h: "負負得正。", d: "$12 \\times 3 = 36$，符號為正。"},
+                {q: "計算 $0 - (-5)$ 的結果為何？", o: ["-5", "5", "0", "無意義"], a: 1, h: "減去一個負數等於加上它的相反數。", d: "$0 + 5 = 5$"},
+                {q: "下列何者為最大的數？", o: ["$-10$", "$-2$", "$0$", "$-1$"], a: 2, h: "在數線上，越右邊的數越大。", d: "0 大於所有的負數。"},
+                {q: "計算 $(-24) \\div 6$ 的結果為何？", o: ["4", "-4", "18", "-18"], a: 1, h: "負正相除得負。", d: "$24 \\div 6 = 4$，加上負號得 $-4$。"},
+                {q: "計算 $|-9| + |4|$ 的結果為何？", o: ["5", "-5", "13", "-13"], a: 2, h: "絕對值恆為正數或0。", d: "$9 + 4 = 13$"},
+                {q: "計算 $(-2)^3$ 的結果為何？", o: ["-6", "6", "-8", "8"], a: 2, h: "負數的奇數次方為負。", d: "$(-2) \\times (-2) \\times (-2) = -8$"},
+                {q: "若甲數比 $-5$ 大 $3$，則甲數為何？", o: ["-8", "-2", "2", "8"], a: 1, h: "「大」代表加法。", d: "$(-5) + 3 = -2$"},
+                {q: "計算 $12 - 18$ 的結果為何？", o: ["6", "-6", "30", "-30"], a: 1, h: "小減大必為負。", d: "$-(18 - 12) = -6$"},
+                {q: "計算 $(-1)^{10}$ 的結果為何？", o: ["1", "-1", "10", "-10"], a: 0, h: "$-1$ 的偶次方為 $1$。", d: "$(-1) \\times ... \\times (-1) = 1$"},
+                {q: "計算 $5 \\times (-4) + 10$ 的值。", o: ["-10", "30", "10", "-30"], a: 0, h: "先乘除後加減。", d: "$-20 + 10 = -10$"},
+                {q: "計算 $(-45) \\div (-9)$ 的結果。", o: ["-5", "5", "54", "-54"], a: 1, h: "負負得正。", d: "$45 \\div 9 = 5$"},
+                {q: "數線上與原點距離為 7 的點有幾個？", o: ["1個", "2個", "0個", "無限多個"], a: 1, h: "原點左右各有一個。", d: "$7$ 與 $-7$ 到原點距離皆為 $7$。"},
+                {q: "計算 $(-3) - 7$ 的結果為何？", o: ["4", "-4", "10", "-10"], a: 3, h: "同號數相加的概念。", d: "$-(3 + 7) = -10$"},
+                {q: "計算 $8 + (-8)$ 的結果。", o: ["16", "-16", "0", "1"], a: 2, h: "相反數相加等於 $0$。", d: "$8 - 8 = 0$"},
+                {q: "下列何者為 $-(-(-3))$ 的簡化結果？", o: ["3", "-3", "0", "無解"], a: 1, h: "三個負號相乘為負。", d: "$-(-3) = 3$，再加一個負號得 $-3$。"},
+                {q: "計算 $|-5| - 8$ 的結果。", o: ["3", "-3", "13", "-13"], a: 1, h: "先算絕對值。", d: "$5 - 8 = -3$"},
+                {q: "計算 $4 \\times 0 \\times (-15)$ 的結果。", o: ["0", "-60", "60", "-15"], a: 0, h: "任何數乘以 0 皆為 0。", d: "$0$"},
+                {q: "計算 $2^2 + 2^3$ 的值。", o: ["10", "12", "32", "14"], a: 1, h: "先算出各自次方。", d: "$4 + 8 = 12$"},
+                {q: "計算 $(-100) + 100$ 的結果。", o: ["0", "-200", "200", "1"], a: 0, h: "互為相反數。", d: "$0$"},
+                {q: "若 $a = -3, b = 5$，則 $a - b = ？$", o: ["2", "-2", "8", "-8"], a: 3, h: "代入數值計算。", d: "$(-3) - 5 = -8$"},
+                {q: "計算 $|-12| \\div (-4)$ 的結果。", o: ["3", "-3", "48", "-48"], a: 1, h: "絕對值優先。", d: "$12 \\div (-4) = -3$"},
+                {q: "計算 $(-1) + (-1) + (-1)$ 的值。", o: ["-1", "1", "3", "-3"], a: 3, h: "三個負數相加。", d: "$-3$"},
+                {q: "計算 $10 - | -10 |$ 的結果。", o: ["20", "0", "10", "-20"], a: 1, h: "先拆解絕對值。", d: "$10 - 10 = 0$"},
+                {q: "計算 $(-2) \\times 3 \\times (-1)$ 的結果。", o: ["6", "-6", "5", "-5"], a: 0, h: "兩個負號相乘得正。", d: "$(-6) \\times (-1) = 6$"}
+            ],
+            advanced: [
+                {q: "計算 $12 - 3 \\times (5 - 8)$ 的結果。", o: ["-27", "21", "3", "-9"], a: 1, h: "括號先算，再乘除後加減。", d: "$12 - 3 \\times (-3) = 12 + 9 = 21$"},
+                {q: "計算 $(-2)^4 - (-3)^2$ 的值。", o: ["7", "-7", "25", "10"], a: 0, h: "注意負號與次方位置。", d: "$16 - 9 = 7$"},
+                {q: "計算 $|-5 - (-8)| \\times (-2)$ 的值。", o: ["6", "-6", "26", "-26"], a: 1, h: "絕對值內先算。", d: "$|3| \\times (-2) = -6$"},
+                {q: "計算 $100 \\div (-5)^2 \\times 4$ 的結果。", o: ["1", "16", "-16", "80"], a: 1, h: "先算指數，再由左向右算乘除。", d: "$100 \\div 25 \\times 4 = 4 \\times 4 = 16$"},
+                {q: "若 $|a-3| + |b+2| = 0$，則 $a+b = ？$", o: ["5", "1", "-1", "0"], a: 1, h: "絕對值相加為0，各項必為0。", d: "$a=3, b=-2$，故 $3+(-2)=1$"},
+                {q: "計算 $ (-1)^{99} \\times (-1)^{100} + (-1)^{101}$ 的結果。", o: ["-2", "0", "2", "-1"], a: 0, h: "判斷奇偶次方。", d: "$(-1) \\times 1 + (-1) = -1 - 1 = -2$"},
+                {q: "計算 $48 \\div [ (-4) \\times 3 - (-6) ]$ 的值。", o: ["-8", "8", "-4", "4"], a: 0, h: "中括號內優先處理。", d: "$48 \\div [-12 + 6] = 48 \\div (-6) = -8$"},
+                {q: "已知 $a = -2^4, b = (-2)^4$，則 $a - b = ？$", o: ["0", "32", "-32", "-16"], a: 2, h: "辨別有無括號的指數差異。", d: "$a = -16, b = 16 \\rightarrow -16 - 16 = -32$"},
+                {q: "計算 $3 \\times (-2)^2 - 5 \\times |-3|$ 的值。", o: ["-3", "27", "3", "-27"], a: 0, h: "指数、絕對值優先。", d: "$3 \\times 4 - 5 \\times 3 = 12 - 15 = -3$"},
+                {q: "計算 $(-123) \\times 45 + (-123) \\times 55$ 的捷徑結果。", o: ["12300", "-12300", "-1230", "0"], a: 1, h: "利用分配律：$a\\times b + a\\times c = a\\times (b+c)$。", d: "$-123 \\times (45+55) = -123 \\times 100 = -12300$"}
+            ],
+            thinking: [
+                {q: "數線上 $A(-3), B(5)$ 兩點，若 $C$ 點為 $AB$ 中點，則 $C$ 到原點距離為何？", o: ["1", "4", "2", "8"], a: 0, h: "中點公式：$(A+B) \\div 2$。", d: "$(-3+5)\\div 2 = 1$。到原點距離為 $|1|=1$。"},
+                {q: "若 $a \\times b < 0$ 且 $a + b < 0$ 且 $|a| > |b|$，則下列何者正確？", o: ["$a>0, b<0$", "$a<0, b>0$", "$a, b$ 皆負", "$a, b$ 皆正"], a: 1, h: "異號且相加為負，絕對值大者為負。", d: "$a, b$ 一正一負，相加為負代表負數的影響力較大，即負數絕對值較大。"},
+                {q: "有一隻蝸牛在數線上原點，第一分鐘向右走 1 單位，第二分鐘向左走 2 單位，第三分鐘向右走 3 單位...以此類推，第 10 分鐘後牠在哪？", o: ["5", "-5", "10", "-10"], a: 1, h: "算式為 $1 - 2 + 3 - 4 + ... - 10$。", d: "$(1-2) + (3-4) + (5-6) + (7-8) + (9-10) = -1 \\times 5 = -5$。"},
+                {q: "若 $|x-2| = 5$，則 $x$ 的所有可能值之和為何？", o: ["4", "10", "0", "7"], a: 0, h: "$x-2$ 可能等於 $5$ 或 $-5$。", d: "$x = 7$ 或 $-3$，相加 $7 + (-3) = 4$。"},
+                {q: "定義新運算 $a \\oplus b = a \\times b - (a + b)$，求 $(-3) \\oplus (-2)$ 的結果。", o: ["11", "1", "5", "-1"], a: 0, h: "依照公式代入數值。", d: "$(-3)\\times(-2) - [(-3)+(-2)] = 6 - (-5) = 6 + 5 = 11$"}
+            ]
+        };
+
+        let currentQuiz = [];
+        let currentIndex = 0;
+        let score = 0;
+        let isAnswered = false;
+
+        function toggleFormula() {
+            const content = document.getElementById('formula-content');
+            const arrow = document.getElementById('formula-arrow');
+            if (content.style.display === 'block') {
+                content.style.display = 'none';
+                arrow.innerText = '▼';
+            } else {
+                content.style.display = 'block';
+                arrow.innerText = '▲';
+                if (window.MathJax) MathJax.typesetPromise([content]);
+            }
+        }
+
+        function startQuiz(idx) {
+            const b = database.basic.slice(idx * 5, (idx + 1) * 5);
+            const a = database.advanced.slice(idx * 2, (idx + 1) * 2);
+            const t = [database.thinking[idx]];
+            
+            currentQuiz = [...b, ...a, ...t];
+            currentIndex = 0;
+            score = 0;
+            
+            document.getElementById('home-screen').style.display = 'none';
+            document.getElementById('quiz-screen').style.display = 'block';
+            document.getElementById('exam-label').innerText = `測驗卷 ${idx + 1}`;
+            document.getElementById('score').innerText = '0';
+            
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            isAnswered = false;
+            const q = currentQuiz[currentIndex];
+            const area = document.getElementById('question-area');
+            
+            document.getElementById('hint-display').style.display = 'none';
+            document.getElementById('expl-display').style.display = 'none';
+            document.getElementById('next-btn').style.display = 'none';
+            document.getElementById('hint-btn').disabled = false;
+            document.getElementById('giveup-btn').disabled = false;
+
+            let typeTag = "";
+            if (currentIndex < 5) typeTag = '<span class="tag tag-basic">基礎題 (10分)</span>';
+            else if (currentIndex < 7) typeTag = '<span class="tag tag-advanced">進階題 (15分)</span>';
+            else typeTag = '<span class="tag tag-thinking">思考題 (20分)</span>';
+
+            let html = `
+                <div style="margin-top:10px;">${typeTag}</div>
+                <div class="question-text">Q${currentIndex+1}. ${q.q}</div>
+                <div class="options-group">
+            `;
+
+            q.o.forEach((opt, i) => {
+                html += `
+                    <button class="option-btn" onclick="checkAnswer(${i}, this)">
+                        <span style="font-weight:bold; margin-right:12px;">(${String.fromCharCode(65+i)})</span>
+                        <span>${opt}</span>
+                    </button>
+                `;
+            });
+
+            html += `</div>`;
+            area.innerHTML = html;
+
+            if (window.MathJax) MathJax.typesetPromise([area]);
+        }
+
+        function checkAnswer(idx, btn) {
+            if (isAnswered) return;
+            isAnswered = true;
+
+            const q = currentQuiz[currentIndex];
+            const btns = document.querySelectorAll('.option-btn');
+            const pts = (currentIndex < 5) ? 10 : (currentIndex < 7 ? 15 : 20);
+
+            document.getElementById('hint-btn').disabled = true;
+            document.getElementById('giveup-btn').disabled = true;
+
+            if (idx === q.a) {
+                score += pts;
+                btn.classList.add('correct');
+                showExplanation("✅ 答對了！太優秀了！", "success");
+            } else {
+                btn.classList.add('wrong');
+                btns[q.a].classList.add('correct');
+                showExplanation("❌ 答錯了，再接再厲！", "danger");
+            }
+
+            document.getElementById('score').innerText = score;
+            document.getElementById('next-btn').style.display = 'block';
+        }
+
+        function showHint() {
+            const h = document.getElementById('hint-display');
+            h.innerHTML = `<strong>💡 老師的提示：</strong><br>${currentQuiz[currentIndex].h}`;
+            h.style.display = 'block';
+            if (window.MathJax) MathJax.typesetPromise([h]);
+        }
+
+        function handleGiveUp() {
+            if (isAnswered) return;
+            isAnswered = true;
+            const q = currentQuiz[currentIndex];
+            const btns = document.querySelectorAll('.option-btn');
+            
+            btns[q.a].classList.add('correct');
+            document.getElementById('hint-btn').disabled = true;
+            document.getElementById('giveup-btn').disabled = true;
+            
+            showExplanation("🏳️ 已放棄本題。學習詳解也是一種進步！", "info");
+            document.getElementById('next-btn').style.display = 'block';
+        }
+
+        function showExplanation(title, type) {
+            const e = document.getElementById('expl-display');
+            let color = type === 'success' ? 'var(--success)' : (type === 'danger' ? 'var(--danger)' : 'var(--primary)');
+            
+            e.innerHTML = `
+                <div style="color:${color}; font-weight:bold; margin-bottom:8px;">${title}</div>
+                <strong>📝 詳解：</strong><br>${currentQuiz[currentIndex].d}
+            `;
+            e.style.display = 'block';
+            if (window.MathJax) MathJax.typesetPromise([e]);
+        }
+
+        function nextQuestion() {
+            currentIndex++;
+            if (currentIndex < currentQuiz.length) {
+                renderQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('quiz-screen').style.display = 'none';
+            document.getElementById('result-screen').style.display = 'block';
+            document.getElementById('final-score').innerText = score;
+            
+            let msg = "";
+            if (score === 100) msg = "完美的表現！💯 你已經完全掌握整數運算規律了！";
+            else if (score >= 80) msg = "非常出色！🔥 只要再細心一點點，下次就能滿分！";
+            else if (score >= 60) msg = "及格了！👍 基礎還算不錯，記得多看進階題的解析。";
+            else msg = "需要再加強喔！💪 建議多看上方「重點整理」，重新挑戰一次！";
+            
+            document.getElementById('result-msg').innerHTML = msg;
+        }
+
+        // ==========================================
+        // PWA (Progressive Web App) 動態單檔生成模組
+        // ==========================================
+        (function initPWA() {
+            // 內建 SVG Base64 數學 App 圖示
+            const iconDataUri = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgZmlsbD0iIzFhNzNlOCIgcng9IjExMiIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmb250LXNpemU9IjI4MCIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSJ3aGl0ZSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZG9taW5hbnQtYmFzZWxpbmU9ImNlbnRyYWwiPistPC90ZXh0Pjwvc3ZnPg==";
+
+            // 動態注入 Web Manifest
+            const manifestJSON = {
+                name: "整數四則運算題庫",
+                short_name: "數學題庫",
+                description: "國中數學互動題庫，支援離線與 App 安裝",
+                start_url: window.location.href.split('?')[0],
+                display: "standalone",
+                background_color: "#f8f9fa",
+                theme_color: "#1a73e8",
+                icons: [{
+                    src: iconDataUri,
+                    sizes: "512x512",
+                    type: "image/svg+xml",
+                    purpose: "any maskable"
+                }]
+            };
+
+            // 將 Manifest 轉為 Data URI 並加入 HTML Head 中
+            const manifestUrl = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestJSON));
+            const manifestLink = document.createElement('link');
+            manifestLink.rel = 'manifest';
+            manifestLink.href = manifestUrl;
+            document.head.appendChild(manifestLink);
+
+            // 動態注入 Apple Touch Icon
+            const appleIcon = document.createElement('link');
+            appleIcon.rel = 'apple-touch-icon';
+            appleIcon.href = iconDataUri;
+            document.head.appendChild(appleIcon);
+
+            // PWA 安裝事件攔截與處理
+            let deferredPrompt;
+            const installBtn = document.getElementById('install-pwa-btn');
+
+            window.addEventListener('beforeinstallprompt', (e) => {
+                // 阻止 Chrome 預設的安裝提示跳出
+                e.preventDefault();
+                deferredPrompt = e;
+                // 顯示我們自訂的安裝按鈕
+                installBtn.style.display = 'flex';
+            });
+
+            installBtn.addEventListener('click', async () => {
+                if (deferredPrompt) {
+                    deferredPrompt.prompt();
+                    const { outcome } = await deferredPrompt.userChoice;
+                    if (outcome === 'accepted') {
+                        installBtn.style.display = 'none';
+                        console.log('使用者已同意安裝 PWA');
+                    }
+                    deferredPrompt = null;
+                }
+            });
+
+            window.addEventListener('appinstalled', () => {
+                installBtn.style.display = 'none';
+                console.log('App 安裝完成');
+            });
+
+            // 啟動動態 Service Worker (讓瀏覽器承認這是一個符合資格的 PWA)
+            if ('serviceWorker' in navigator) {
+                try {
+                    // 將 Service Worker 邏輯轉為 Blob URL 註冊
+                    const swCode = `
+                        self.addEventListener('install', e => self.skipWaiting());
+                        self.addEventListener('activate', e => e.waitUntil(clients.claim()));
+                        self.addEventListener('fetch', e => {
+                            e.respondWith(fetch(e.request).catch(() => new Response('請保持網路連線以取得資源')));
+                        });
+                    `;
+                    const swBlob = new Blob([swCode], {type: 'application/javascript'});
+                    const swUrl = URL.createObjectURL(swBlob);
+                    
+                    navigator.serviceWorker.register(swUrl).then(reg => {
+                        console.log('PWA Service Worker 已啟動');
+                    }).catch(err => {
+                        console.log('SW 啟動需於 HTTPS 網域或 localhost 下執行');
+                    });
+                } catch (e) {
+                    console.log('目前環境不支援動態 Service Worker');
+                }
+            }
+        })();
+    </script>
+</body>
+</html>

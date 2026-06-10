@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>高中數學：三角函數 - 互動題庫</title>
+    
+    <!-- MathJax 配置：強制設定 $ 為公式開關 -->
+    <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']]
+      },
+      startup: {
+        typeset: false 
+      }
+    };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --primary: #0056b3;
+            --secondary: #003d7a;
+            --success: #28a745;
+            --danger: #dc3545;
+            --warning: #ff9800;
+            --bg: #f0f2f5;
+        }
+
+        body { 
+            font-family: 'Microsoft JhengHei', 'Segoe UI', sans-serif; 
+            background-color: var(--bg); 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            margin: 0; 
+        }
+
+        .container { 
+            background-color: white; 
+            padding: 35px; 
+            border-radius: 20px; 
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1); 
+            width: 95%; 
+            max-width: 800px; 
+            border-top: 8px solid var(--primary);
+        }
+        
+        h1 { color: #1a1a1a; text-align: center; margin-bottom: 30px; }
+
+        /* 選卷畫面 */
+        .exam-selection { text-align: center; }
+        .exam-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); 
+            gap: 15px; 
+            margin: 30px 0; 
+        }
+        .exam-card { 
+            background-color: var(--primary); 
+            color: white; 
+            padding: 25px 15px; 
+            border-radius: 12px; 
+            cursor: pointer; 
+            font-weight: bold; 
+            transition: all 0.3s; 
+            border: none;
+            font-size: 1.1em;
+        }
+        .exam-card:hover { 
+            background-color: var(--secondary); 
+            transform: translateY(-3px); 
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2); 
+        }
+
+        /* 頂部資訊列 (首頁鍵與計分) */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px dashed #eee;
+        }
+        
+        .btn-home {
+            background-color: #6c757d;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+        .btn-home:hover { background-color: #5a6268; }
+
+        .score-info { 
+            font-weight: bold; 
+            color: var(--primary); 
+            font-size: 1.3em;
+        }
+
+        /* 題目區域 */
+        .tag { 
+            display: inline-block; 
+            padding: 5px 12px; 
+            border-radius: 6px; 
+            font-size: 0.9em; 
+            margin-bottom: 15px; 
+            color: white; 
+            font-weight: bold; 
+        }
+        .tag-basic { background-color: var(--success); }
+        .tag-advanced { background-color: var(--primary); }
+        .tag-thinking { background-color: #6f42c1; }
+
+        .question-text { 
+            font-size: 1.3em; 
+            margin-bottom: 25px; 
+            color: #333; 
+            font-weight: 600; 
+            line-height: 1.6; 
+        }
+        
+        /* 高對比選項按鈕 */
+        .options-group { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); 
+            gap: 12px; 
+        }
+        .option-btn { 
+            background-color: #2c3e50; /* 深色背景 */
+            color: #ecf0f1; /* 亮色文字 */
+            border: 2px solid #1a252f; 
+            padding: 15px 20px; 
+            border-radius: 10px; 
+            cursor: pointer; 
+            font-size: 1.15em; 
+            transition: 0.2s; 
+            text-align: left;
+            position: relative;
+        }
+        .option-btn:hover:not(:disabled) { 
+            background-color: #34495e; /* 懸停時稍微變亮 */
+            border-color: #3498db;
+        }
+        
+        .option-btn.correct { background-color: var(--success) !important; color: white !important; border-color: var(--success) !important; }
+        .option-btn.wrong { background-color: var(--danger) !important; color: white !important; border-color: var(--danger) !important; }
+
+        /* 控制列 */
+        .controls { 
+            display: flex; 
+            justify-content: space-between; 
+            margin-top: 30px; 
+            padding-top: 20px; 
+            border-top: 1px solid #eee; 
+        }
+        .btn { padding: 10px 20px; border-radius: 8px; border: none; font-weight: bold; cursor: pointer; transition: 0.2s; font-size: 1.05em;}
+        .btn-hint { background-color: var(--warning); color: #fff; }
+        .btn-hint:hover { background-color: #e68a00; }
+        .btn-giveup { background-color: #6c757d; color: white; }
+        .btn-next { background-color: var(--primary); color: white; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* 回饋區 */
+        .feedback { margin-top: 20px; padding: 15px; border-radius: 10px; display: none; font-size: 1.1em; line-height: 1.5; }
+        .hint-box { background-color: #fff3e0; border-left: 5px solid var(--warning); margin-bottom: 10px; color: #333;}
+        .expl-box { background-color: #e3f2fd; border-left: 5px solid var(--primary); color: #333;}
+
+        #result-screen { text-align: center; display: none; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- 首頁 -->
+        <div id="home-screen" class="exam-selection">
+            <h1>高中數學：三角函數基礎與應用</h1>
+            <p>請選擇一份測驗卷進行練習（每份 8 題，滿分 100 分）</p>
+            <div class="exam-grid">
+                <button class="exam-card" onclick="initQuiz(0)">測驗卷 A</button>
+                <button class="exam-card" onclick="initQuiz(1)">測驗卷 B</button>
+                <button class="exam-card" onclick="initQuiz(2)">測驗卷 C</button>
+                <button class="exam-card" onclick="initQuiz(3)">測驗卷 D</button>
+                <button class="exam-card" onclick="initQuiz(4)">測驗卷 E</button>
+            </div>
+        </div>
+
+        <!-- 測驗中 -->
+        <div id="quiz-screen" style="display:none;">
+            <div class="top-bar">
+                <button class="btn-home" onclick="location.reload()">🏠 回首頁</button>
+                <div class="score-info">得分：<span id="score">0</span> / 100</div>
+            </div>
+
+            <div id="question-container"></div>
+            
+            <div id="hint-display" class="feedback hint-box"></div>
+            <div id="expl-display" class="feedback expl-box"></div>
+
+            <div class="controls">
+                <div>
+                    <button class="btn btn-hint" id="hint-btn" onclick="showHint()">💡 提示</button>
+                    <button class="btn btn-giveup" id="giveup-btn" onclick="giveUp()">🏳️ 放棄作答</button>
+                </div>
+                <button class="btn btn-next" id="next-btn" onclick="nextQuestion()" style="display:none;">下一題 ➡️</button>
+            </div>
+        </div>
+
+        <!-- 結算 -->
+        <div id="result-screen">
+            <h1>測驗完成</h1>
+            <div style="font-size: 4em; color: var(--danger); font-weight: bold; margin: 20px 0;">
+                <span id="final-score">0</span> 分
+            </div>
+            <p id="result-msg" style="font-size: 1.3em; margin-bottom: 30px;"></p>
+            <button class="btn btn-next" style="width: 100%; padding: 15px; font-size: 1.2em;" onclick="location.reload()">返回首頁</button>
+        </div>
+    </div>
+
+    <script>
+        // 注意：程式碼中的反斜線均已改為雙反斜線 \\ 以避免轉義錯誤
+        const database = {
+            basic: [
+                { q: "求 $\\sin 30^\\circ$ 的值。", o: ["$1$", "$\\frac{1}{2}$", "$\\frac{\\sqrt{2}}{2}$", "$\\frac{\\sqrt{3}}{2}$"], a: 1, h: "$30^\\circ-60^\\circ-90^\\circ$ 直角三角形的邊長比為 $1:\\sqrt{3}:2$。", d: "$\\sin 30^\\circ = \\frac{\\text{對邊}}{\\text{斜邊}} = \\frac{1}{2}$。" },
+                { q: "求 $\\cos 60^\\circ$ 的值。", o: ["$\\frac{1}{2}$", "$\\frac{\\sqrt{3}}{2}$", "$1$", "$0$"], a: 0, h: "餘弦等於鄰邊除以斜邊。", d: "$\\cos 60^\\circ = \\frac{\\text{鄰邊}}{\\text{斜邊}} = \\frac{1}{2}$。" },
+                { q: "求 $\\tan 45^\\circ$ 的值。", o: ["$\\frac{1}{2}$", "$\\sqrt{2}$", "$\\sqrt{3}$", "$1$"], a: 3, h: "$45^\\circ$ 等腰直角三角形的兩股相等。", d: "$\\tan 45^\\circ = \\frac{\\text{對邊}}{\\text{鄰邊}} = \\frac{1}{1} = 1$。" },
+                { q: "求 $\\sin 45^\\circ$ 的值。", o: ["$\\frac{1}{2}$", "$\\frac{\\sqrt{2}}{2}$", "$\\frac{\\sqrt{3}}{2}$", "$1$"], a: 1, h: "等腰直角三角形的邊長比為 $1:1:\\sqrt{2}$。", d: "$\\sin 45^\\circ = \\frac{1}{\\sqrt{2}} = \\frac{\\sqrt{2}}{2}$。" },
+                { q: "求 $\\cos 30^\\circ$ 的值。", o: ["$\\frac{1}{2}$", "$\\frac{\\sqrt{2}}{2}$", "$\\frac{\\sqrt{3}}{2}$", "$\\sqrt{3}$"], a: 2, h: "$30^\\circ$ 角的鄰邊對應到 $\\sqrt{3}$ 的比例。", d: "$\\cos 30^\\circ = \\frac{\\sqrt{3}}{2}$。" },
+                { q: "求 $\\tan 60^\\circ$ 的值。", o: ["$\\frac{\\sqrt{3}}{3}$", "$1$", "$\\sqrt{3}$", "不存在"], a: 2, h: "正切等於對邊除以鄰邊。", d: "$\\tan 60^\\circ = \\frac{\\sqrt{3}}{1} = \\sqrt{3}$。" },
+                { q: "對於任意銳角 $\\theta$，$\\sin^2 \\theta + \\cos^2 \\theta$ 的值為何？", o: ["$0$", "$1$", "$\\tan \\theta$", "無法確定"], a: 1, h: "這是最基本的平方關係（畢氏定理的推論）。", d: "由畢氏定理推導可知 $\\sin^2 \\theta + \\cos^2 \\theta = 1$ 恆成立。" },
+                { q: "直角三角形中，斜邊長為 $5$，某銳角 $\\theta$ 的對邊長為 $3$，求 $\\sin \\theta$。", o: ["$\\frac{3}{5}$", "$\\frac{4}{5}$", "$\\frac{3}{4}$", "$\\frac{4}{3}$"], a: 0, h: "正弦定義為 $\\frac{\\text{對邊}}{\\text{斜邊}}$。", d: "$\\sin \\theta = \\frac{\\text{對邊}}{\\text{斜邊}} = \\frac{3}{5}$。" },
+                { q: "直角三角形中，斜邊長為 $13$，某銳角 $\\theta$ 的鄰邊長為 $5$，求 $\\cos \\theta$。", o: ["$\\frac{5}{12}$", "$\\frac{12}{13}$", "$\\frac{5}{13}$", "$\\frac{12}{5}$"], a: 2, h: "餘弦定義為 $\\frac{\\text{鄰邊}}{\\text{斜邊}}$。", d: "$\\cos \\theta = \\frac{\\text{鄰邊}}{\\text{斜邊}} = \\frac{5}{13}$。" },
+                { q: "直角三角形中，某銳角 $\\theta$ 的對邊長為 $4$，鄰邊長為 $3$，求 $\\tan \\theta$。", o: ["$\\frac{3}{5}$", "$\\frac{4}{5}$", "$\\frac{3}{4}$", "$\\frac{4}{3}$"], a: 3, h: "正切定義為 $\\frac{\\text{對邊}}{\\text{鄰邊}}$。", d: "$\\tan \\theta = \\frac{\\text{對邊}}{\\text{鄰邊}} = \\frac{4}{3}$。" },
+                { q: "將角度 $180^\\circ$ 換算為弳度（弧度）。", o: ["$\\frac{\\pi}{2}$", "$\\pi$", "$\\frac{3\\pi}{2}$", "$2\\pi$"], a: 1, h: "一個完整的圓是 $360^\\circ = 2\\pi$ 弳度。", d: "$180^\\circ = 180 \\times \\frac{\\pi}{180} = \\pi$。" },
+                { q: "將弳度 $\\frac{\\pi}{2}$ 換算為角度。", o: ["$45^\\circ$", "$60^\\circ$", "$90^\\circ$", "$180^\\circ$"], a: 2, h: "將 $\\pi$ 代換為 $180^\\circ$ 進行計算。", d: "$\\frac{\\pi}{2} = \\frac{180^\\circ}{2} = 90^\\circ$。" },
+                { q: "將角度 $60^\\circ$ 換算為弳度。", o: ["$\\frac{\\pi}{6}$", "$\\frac{\\pi}{4}$", "$\\frac{\\pi}{3}$", "$\\frac{\\pi}{2}$"], a: 2, h: "$60^\\circ$ 是 $180^\\circ$ 的三分之一。", d: "$60^\\circ = 180^\\circ \\div 3 = \\frac{\\pi}{3}$。" },
+                { q: "求 $\\sin 90^\\circ$ 的值。", o: ["$0$", "$\\frac{1}{2}$", "$1$", "不存在"], a: 2, h: "思考單位圓上 $90^\\circ$ 的 y 座標。", d: "在單位圓上，角度 $90^\\circ$ 的座標為 $(0, 1)$，$\\sin$ 值即為 y 座標，故為 $1$。" },
+                { q: "求 $\\cos 0^\\circ$ 的值。", o: ["$0$", "$\\frac{1}{2}$", "$1$", "不存在"], a: 2, h: "思考單位圓上 $0^\\circ$ 的 x 座標。", d: "在單位圓上，角度 $0^\\circ$ 的座標為 $(1, 0)$，$\\cos$ 值即為 x 座標，故為 $1$。" },
+                { q: "求 $\\tan 0^\\circ$ 的值。", o: ["$0$", "$1$", "$\\sqrt{3}$", "不存在"], a: 0, h: "$\\tan \\theta = \\frac{\\sin \\theta}{\\cos \\theta}$。", d: "$\\tan 0^\\circ = \\frac{\\sin 0^\\circ}{\\cos 0^\\circ} = \\frac{0}{1} = 0$。" },
+                { q: "已知 $\\sin \\theta = 0.6$，$\\cos \\theta = 0.8$，求 $\\tan \\theta$ 的值。", o: ["$0.48$", "$0.75$", "$1.33$", "$1.4$"], a: 1, h: "利用商數關係 $\\tan \\theta = \\frac{\\sin \\theta}{\\cos \\theta}$。", d: "$\\tan \\theta = \\frac{0.6}{0.8} = \\frac{3}{4} = 0.75$。" },
+                { q: "在直角 $\\triangle ABC$ 中，$\\angle C = 90^\\circ$，$\\sin A$ 的定義為何？", o: ["$\\frac{\\text{對邊}}{\\text{斜邊}}$", "$\\frac{\\text{鄰邊}}{\\text{斜邊}}$", "$\\frac{\\text{對邊}}{\\text{鄰邊}}$", "$\\frac{\\text{斜邊}}{\\text{對邊}}$"], a: 0, h: "正弦 (Sine) 和對邊有關。", d: "由定義，正弦 $\\sin A = \\frac{\\text{對邊 } a}{\\text{斜邊 } c}$。" },
+                { q: "在直角 $\\triangle ABC$ 中，$\\angle C = 90^\\circ$，$\\cos A$ 的定義為何？", o: ["$\\frac{\\text{對邊}}{\\text{斜邊}}$", "$\\frac{\\text{鄰邊}}{\\text{斜邊}}$", "$\\frac{\\text{對邊}}{\\text{鄰邊}}$", "$\\frac{\\text{斜邊}}{\\text{鄰邊}}$"], a: 1, h: "餘弦 (Cosine) 和鄰邊有關。", d: "由定義，餘弦 $\\cos A = \\frac{\\text{鄰邊 } b}{\\text{斜邊 } c}$。" },
+                { q: "在直角 $\\triangle ABC$ 中，$\\angle C = 90^\\circ$，$\\tan A$ 的定義為何？", o: ["$\\frac{\\text{對邊}}{\\text{斜邊}}$", "$\\frac{\\text{鄰邊}}{\\text{斜邊}}$", "$\\frac{\\text{對邊}}{\\text{鄰邊}}$", "$\\frac{\\text{鄰邊}}{\\text{對邊}}$"], a: 2, h: "正切 (Tangent) 和兩個股有關。", d: "由定義，正切 $\\tan A = \\frac{\\text{對邊 } a}{\\text{鄰邊 } b}$。" },
+                { q: "求 $\\sec 60^\\circ$ (即 $\\frac{1}{\\cos 60^\\circ}$) 的值。", o: ["$\\frac{1}{2}$", "$1$", "$2$", "$\\sqrt{3}$"], a: 2, h: "先算出 $\\cos 60^\\circ$，再取倒數。", d: "$\\cos 60^\\circ = \\frac{1}{2}$，故 $\\sec 60^\\circ = \\frac{1}{1/2} = 2$。" },
+                { q: "標準位置角 $120^\\circ$ 的終邊落在第幾象限？", o: ["第一象限", "第二象限", "第三象限", "第四象限"], a: 1, h: "第一象限是 $0^\\circ \\sim 90^\\circ$，第二象限是 $90^\\circ \\sim 180^\\circ$。", d: "$120^\\circ$ 介於 $90^\\circ$ 和 $180^\\circ$ 之間，所以落在第二象限。" },
+                { q: "判斷 $\\sin 150^\\circ$ 的正負號。", o: ["正", "負", "零", "無法判斷"], a: 0, h: "在第二象限中，y 座標（即 $\\sin$）是正的還是負的？", d: "$150^\\circ$ 在第二象限，該處的 y 座標大於 0，故 $\\sin 150^\\circ$ 為正。" },
+                { q: "判斷 $\\cos 210^\\circ$ 的正負號。", o: ["正", "負", "零", "無法判斷"], a: 1, h: "在第三象限中，x 座標（即 $\\cos$）是正的還是負的？", d: "$210^\\circ$ 在第三象限，該處的 x 座標小於 0，故 $\\cos 210^\\circ$ 為負。" },
+                { q: "下列關於負角的恆等式，何者正確？", o: ["$\\sin(-\\theta) = \\sin \\theta$", "$\\cos(-\\theta) = -\\cos \\theta$", "$\\sin(-\\theta) = -\\sin \\theta$", "$\\tan(-\\theta) = \\tan \\theta$"], a: 2, h: "$\\cos$ 是偶函數，$\\sin$ 和 $\\tan$ 是奇函數。", d: "只有 $\\cos(-\\theta) = \\cos \\theta$ 符號不變，而 $\\sin(-\\theta) = -\\sin \\theta$。" }
+            ],
+            advanced: [
+                { q: "求 $\\sin 150^\\circ$ 的值。", o: ["$\\frac{1}{2}$", "$\\frac{\\sqrt{3}}{2}$", "$-\\frac{1}{2}$", "$-\\frac{\\sqrt{3}}{2}$"], a: 0, h: "利用補角關係 $\\sin(180^\\circ - \\theta) = \\sin \\theta$。", d: "$\\sin 150^\\circ = \\sin(180^\\circ - 30^\\circ) = \\sin 30^\\circ = \\frac{1}{2}$。" },
+                { q: "求 $\\cos 120^\\circ$ 的值。", o: ["$\\frac{1}{2}$", "$\\frac{\\sqrt{3}}{2}$", "$-\\frac{1}{2}$", "$-\\frac{\\sqrt{3}}{2}$"], a: 2, h: "利用補角關係 $\\cos(180^\\circ - \\theta) = -\\cos \\theta$。", d: "$\\cos 120^\\circ = \\cos(180^\\circ - 60^\\circ) = -\\cos 60^\\circ = -\\frac{1}{2}$。" },
+                { q: "求 $\\tan 135^\\circ$ 的值。", o: ["$1$", "$-1$", "$\\sqrt{3}$", "$-\\sqrt{3}$"], a: 1, h: "利用補角關係 $\\tan(180^\\circ - \\theta) = -\\tan \\theta$。", d: "$\\tan 135^\\circ = \\tan(180^\\circ - 45^\\circ) = -\\tan 45^\\circ = -1$。" },
+                { q: "已知 $\\theta$ 為銳角，且 $\\sin \\theta = \\frac{\\sqrt{3}}{2}$，求 $\\theta$ 的角度。", o: ["$30^\\circ$", "$45^\\circ$", "$60^\\circ$", "$90^\\circ$"], a: 2, h: "回想哪個特別角的正弦值是 $\\frac{\\sqrt{3}}{2}$。", d: "因為 $\\sin 60^\\circ = \\frac{\\sqrt{3}}{2}$ 且 $\\theta$ 為銳角，所以 $\\theta = 60^\\circ$。" },
+                { q: "化簡 $\\cos(90^\\circ - \\theta)$ 的結果為何？", o: ["$\\cos \\theta$", "$\\sin \\theta$", "$-\\cos \\theta$", "$-\\sin \\theta$"], a: 1, h: "這是餘角關係公式。", d: "在直角三角形中，兩銳角互餘，一角的對邊即為另一角的鄰邊，故 $\\cos(90^\\circ - \\theta) = \\sin \\theta$。" },
+                { q: "計算 $\\sin^2 15^\\circ + \\sin^2 75^\\circ$ 的值。", o: ["$0$", "$\\frac{1}{2}$", "$1$", "$2$"], a: 2, h: "將 $\\sin 75^\\circ$ 換成 $\\cos$ 看看。", d: "$\\sin 75^\\circ = \\sin(90^\\circ - 15^\\circ) = \\cos 15^\\circ$。<br>原式 $= \\sin^2 15^\\circ + \\cos^2 15^\\circ = 1$。" },
+                { q: "已知 $\\theta$ 為銳角，$\\tan \\theta = \\frac{3}{4}$，求 $\\sin \\theta + \\cos \\theta$ 的值。", o: ["$\\frac{7}{4}$", "$\\frac{7}{5}$", "$1$", "$\\frac{12}{5}$"], a: 1, h: "畫一個對邊為 3，鄰邊為 4 的直角三角形，求出斜邊。", d: "斜邊 $= \\sqrt{3^2 + 4^2} = 5$。<br>$\\sin \\theta = \\frac{3}{5}$，$\\cos \\theta = \\frac{4}{5}$。<br>兩者相加為 $\\frac{7}{5}$。" },
+                { q: "計算 $\\sin 30^\\circ \\cos 60^\\circ + \\cos 30^\\circ \\sin 60^\\circ$ 的值。", o: ["$\\frac{1}{2}$", "$\\frac{\\sqrt{3}}{2}$", "$1$", "$0$"], a: 2, h: "將特別角的值代入計算，或是聯想和角公式 $\\sin(\\alpha+\\beta)$。", d: "$\\left(\\frac{1}{2} \\times \\frac{1}{2}\\right) + \\left(\\frac{\\sqrt{3}}{2} \\times \\frac{\\sqrt{3}}{2}\\right) = \\frac{1}{4} + \\frac{3}{4} = 1$。<br>(或利用和角公式: $\\sin(30^\\circ+60^\\circ) = \\sin 90^\\circ = 1$)" },
+                { q: "長 $10$ 公尺的梯子斜靠在牆上，與地面夾角為 $60^\\circ$，求梯頂離地面的高度。", o: ["$5$ 公尺", "$5\\sqrt{2}$ 公尺", "$5\\sqrt{3}$ 公尺", "$10$ 公尺"], a: 2, h: "高度為對邊，已知斜邊，使用正弦 $\\sin$。", d: "高度 $h = 10 \\times \\sin 60^\\circ = 10 \\times \\frac{\\sqrt{3}}{2} = 5\\sqrt{3}$ 公尺。" },
+                { q: "已知 $\\triangle ABC$ 中，$\\overline{AB}=4$，$\\overline{AC}=6$，$\\angle A=30^\\circ$，求三角形面積。", o: ["$6$", "$12$", "$6\\sqrt{3}$", "$12\\sqrt{3}$"], a: 0, h: "三角形面積公式：$\\frac{1}{2} b c \\sin A$。", d: "面積 $= \\frac{1}{2} \\times 4 \\times 6 \\times \\sin 30^\\circ = 12 \\times \\frac{1}{2} = 6$。" }
+            ],
+            thinking: [
+                { q: "求函數 $f(\\theta) = 3\\sin \\theta + 4\\cos \\theta$ 的最大值。", o: ["$5$", "$7$", "$12$", "$25$"], a: 0, h: "利用疊合公式 $a\\sin \\theta + b\\cos \\theta = \\sqrt{a^2+b^2}\\sin(\\theta + \\phi)$。", d: "最大值為振幅 $\\sqrt{3^2 + 4^2} = \\sqrt{9 + 16} = \\sqrt{25} = 5$。" },
+                { q: "已知 $\\sin \\theta + \\cos \\theta = \\frac{1}{2}$，求 $\\sin \\theta \\cos \\theta$ 的值。", o: ["$-\\frac{3}{4}$", "$-\\frac{3}{8}$", "$\\frac{1}{4}$", "$\\frac{3}{8}$"], a: 1, h: "將等式兩邊同時平方，並利用 $\\sin^2 \\theta + \\cos^2 \\theta = 1$。", d: "兩邊平方：$\\sin^2 \\theta + 2\\sin \\theta \\cos \\theta + \\cos^2 \\theta = \\frac{1}{4}$。<br>$1 + 2\\sin \\theta \\cos \\theta = \\frac{1}{4}$。<br>$2\\sin \\theta \\cos \\theta = -\\frac{3}{4}$，故得 $-\\frac{3}{8}$。" },
+                { q: "在 $0 \\le \\theta < 2\\pi$ 範圍內，方程式 $2\\sin^2 \\theta - \\sin \\theta - 1 = 0$ 有幾個解？", o: ["$1$ 個", "$2$ 個", "$3$ 個", "$4$ 個"], a: 2, h: "將 $\\sin \\theta$ 視為未知數 $X$，進行十字交乘因式分解。", d: "分解得 $(2\\sin \\theta + 1)(\\sin \\theta - 1) = 0$。<br>當 $\\sin \\theta = 1$ 時，$\\theta = \\frac{\\pi}{2}$ (1個解)。<br>當 $\\sin \\theta = -\\frac{1}{2}$ 時，$\\theta = \\frac{7\\pi}{6}, \\frac{11\\pi}{6}$ (2個解)。<br>共 $1 + 2 = 3$ 個解。" },
+                { q: "已知 $\\triangle ABC$ 的三邊長分別為 $3, 5, 7$，求此三角形的最大內角角度。", o: ["$90^\\circ$", "$120^\\circ$", "$135^\\circ$", "$150^\\circ$"], a: 1, h: "大邊對大角，利用餘弦定理求最長邊 $7$ 所對應的角。", d: "設最大角為 $C$，$\\cos C = \\frac{3^2 + 5^2 - 7^2}{2 \\times 3 \\times 5} = \\frac{9 + 25 - 49}{30} = \\frac{-15}{30} = -\\frac{1}{2}$。<br>因為 $\\cos C = -\\frac{1}{2}$，故 $\\angle C = 120^\\circ$。" },
+                { q: "化簡 $\\frac{\\sin \\theta}{1+\\cos \\theta} + \\frac{1+\\cos \\theta}{\\sin \\theta}$。", o: ["$2\\sin \\theta$", "$2\\cos \\theta$", "$\\frac{2}{\\sin \\theta}$", "$\\frac{2}{\\cos \\theta}$"], a: 2, h: "通分後，展開分子並利用 $\\sin^2 \\theta + \\cos^2 \\theta = 1$。", d: "通分：$\\frac{\\sin^2 \\theta + (1+\\cos \\theta)^2}{\\sin \\theta(1+\\cos \\theta)}$<br>$= \\frac{\\sin^2 \\theta + 1 + 2\\cos \\theta + \\cos^2 \\theta}{\\sin \\theta(1+\\cos \\theta)}$<br>$= \\frac{1 + 1 + 2\\cos \\theta}{\\sin \\theta(1+\\cos \\theta)}$<br>$= \\frac{2(1+\\cos \\theta)}{\\sin \\theta(1+\\cos \\theta)} = \\frac{2}{\\sin \\theta}$。" }
+            ]
+        };
+
+        let currentQuestions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let isAnswered = false;
+
+        function initQuiz(examIdx) {
+            // 每卷隨機抽取：5基礎、2進階、1思考
+            const b = database.basic.slice().sort(() => Math.random() - 0.5).slice(0, 5);
+            const a = database.advanced.slice().sort(() => Math.random() - 0.5).slice(0, 2);
+            const t = database.thinking.slice().sort(() => Math.random() - 0.5).slice(0, 1);
+            
+            currentQuestions = [...b, ...a, ...t];
+            currentIndex = 0;
+            score = 0;
+            
+            document.getElementById('home-screen').style.display = 'none';
+            document.getElementById('quiz-screen').style.display = 'block';
+            document.getElementById('score').innerText = score;
+            
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            isAnswered = false;
+            const q = currentQuestions[currentIndex];
+            const container = document.getElementById('question-container');
+            
+            // 重置介面與按鈕狀態
+            document.getElementById('hint-display').style.display = 'none';
+            document.getElementById('expl-display').style.display = 'none';
+            document.getElementById('next-btn').style.display = 'none';
+            document.getElementById('hint-btn').disabled = false;
+            document.getElementById('giveup-btn').disabled = false;
+
+            let tag = "";
+            let pts = 10;
+            if (currentIndex < 5) { tag = '<span class="tag tag-basic">基礎題 (10分)</span>'; pts = 10; }
+            else if (currentIndex < 7) { tag = '<span class="tag tag-advanced">進階題 (15分)</span>'; pts = 15; }
+            else { tag = '<span class="tag tag-thinking">思考題 (20分)</span>'; pts = 20; }
+
+            let html = `
+                ${tag}
+                <div class="question-text">第 ${currentIndex + 1} 題：${q.q}</div>
+                <div class="options-group">
+            `;
+
+            q.o.forEach((opt, i) => {
+                html += `<button class="option-btn" onclick="checkAnswer(${i}, this)">(${String.fromCharCode(65+i)}) ${opt}</button>`;
+            });
+
+            html += `</div>`;
+            container.innerHTML = html;
+
+            // 強制 MathJax 重新渲染題目與選項
+            if (window.MathJax && MathJax.typesetPromise) {
+                MathJax.typesetPromise([container]).catch(function (err) {
+                    console.log('MathJax 渲染失敗: ' + err.message);
+                });
+            }
+        }
+
+        function checkAnswer(idx, btn) {
+            if (isAnswered) return;
+            isAnswered = true;
+
+            const q = currentQuestions[currentIndex];
+            const btns = document.querySelectorAll('.option-btn');
+            const nextBtn = document.getElementById('next-btn');
+            
+            document.getElementById('hint-btn').disabled = true;
+            document.getElementById('giveup-btn').disabled = true;
+
+            let pts = (currentIndex < 5) ? 10 : (currentIndex < 7 ? 15 : 20);
+
+            if (idx === q.a) {
+                score += pts;
+                btn.classList.add('correct');
+                showExplation("✅ 答對了！非常棒。");
+            } else {
+                btn.classList.add('wrong');
+                btns[q.a].classList.add('correct');
+                showExplation("❌ 答錯了，請看下方解析。");
+            }
+
+            document.getElementById('score').innerText = score;
+            nextBtn.style.display = 'block';
+        }
+
+        function showHint() {
+            const h = document.getElementById('hint-display');
+            h.innerHTML = `<strong>💡 解題提示：</strong><br>${currentQuestions[currentIndex].h}`;
+            h.style.display = 'block';
+            
+            // 強制 MathJax 重新渲染提示
+            if (window.MathJax && MathJax.typesetPromise) {
+                MathJax.typesetPromise([h]);
+            }
+        }
+
+        function giveUp() {
+            if (isAnswered) return;
+            isAnswered = true;
+            const q = currentQuestions[currentIndex];
+            const btns = document.querySelectorAll('.option-btn');
+            btns[q.a].classList.add('correct'); // 顯示正確答案
+            
+            document.getElementById('hint-btn').disabled = true;
+            document.getElementById('giveup-btn').disabled = true;
+            showExplation("🏳️ 已放棄作答，本題不計分。請詳閱解析！");
+            document.getElementById('next-btn').style.display = 'block';
+        }
+
+        function showExplation(title) {
+            const e = document.getElementById('expl-display');
+            e.innerHTML = `<strong>${title}</strong><br><br><strong>詳細解析：</strong><br>${currentQuestions[currentIndex].d}`;
+            e.style.display = 'block';
+            
+            // 強制 MathJax 重新渲染詳解
+            if (window.MathJax && MathJax.typesetPromise) {
+                MathJax.typesetPromise([e]);
+            }
+        }
+
+        function nextQuestion() {
+            currentIndex++;
+            if (currentIndex < currentQuestions.length) {
+                renderQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('quiz-screen').style.display = 'none';
+            document.getElementById('result-screen').style.display = 'block';
+            document.getElementById('final-score').innerText = score;
+
+            let msg = "";
+            if (score === 100) msg = "完美達成！你的三角函數觀念非常紮實！🚀";
+            else if (score >= 80) msg = "表現優異！觀念很清楚，只有一些小細節需要注意。✨";
+            else if (score >= 60) msg = "及格了！建議再針對錯題多看幾次詳解。👍";
+            else msg = "需要再加把勁，建議重新複習基礎定義與特別角。💪";
+            
+            document.getElementById('result-msg').innerText = msg;
+        }
+    </script>
+</body>
+</html>
